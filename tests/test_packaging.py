@@ -56,6 +56,22 @@ def test_dependency_groups_include_development_and_windows_build_tools() -> None
     assert any(item.lower().startswith("twine") for item in groups["build"])
 
 
+def test_git_info_handles_missing_or_unreadable_git_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from build_tools import build_windows
+
+    monkeypatch.setattr(
+        build_windows.subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args[0], 0, stdout=None, stderr=None
+        ),
+    )
+
+    assert build_windows._git_value(ROOT, "log", "-5", "--oneline") == "unknown"
+
+
 def test_nuitka_command_is_standalone_gui_and_does_not_use_checked_in_venv() -> None:
     from build_tools import build_windows
 

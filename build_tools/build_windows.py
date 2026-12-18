@@ -51,10 +51,12 @@ def _git_value(root: Path, *arguments: str) -> str:
         capture_output=True,
         check=False,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     if result.returncode != 0:
         return "unknown"
-    return result.stdout.strip() or "unknown"
+    return (result.stdout or "").strip() or "unknown"
 
 
 def git_info(root: Path) -> dict[str, Any]:
