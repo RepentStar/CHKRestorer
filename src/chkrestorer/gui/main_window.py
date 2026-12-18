@@ -141,8 +141,8 @@ else:
             self._report_text_path: Path | None = None
 
             self.setWindowTitle("CHKRestorer")
-            self.setMinimumSize(760, 560)
-            self.resize(980, 720)
+            self.setMinimumSize(900, 680)
+            self.resize(1120, 820)
             self._build_ui()
             self._apply_theme()
             self._update_controls()
@@ -171,9 +171,10 @@ else:
 
         def _build_ui(self) -> None:
             central = QWidget()
+            central.setObjectName("centralWidget")
             root = QVBoxLayout(central)
-            root.setContentsMargins(18, 16, 18, 14)
-            root.setSpacing(10)
+            root.setContentsMargins(24, 20, 24, 18)
+            root.setSpacing(12)
 
             heading = QHBoxLayout()
             title = QLabel("CHKRestorer")
@@ -189,18 +190,26 @@ else:
             root.addLayout(heading)
 
             locations = QGroupBox("Locations")
+            locations.setObjectName("locationsGroup")
             location_grid = QGridLayout(locations)
+            location_grid.setContentsMargins(14, 18, 14, 14)
+            location_grid.setHorizontalSpacing(10)
+            location_grid.setVerticalSpacing(10)
             self.source_edit = QLineEdit()
+            self.source_edit.setMinimumHeight(36)
             self.source_edit.setPlaceholderText("Choose a directory containing .CHK files")
             self.source_edit.setAccessibleName("Source directory")
             self.source_edit.textChanged.connect(self._source_changed)
             self.source_button = QPushButton("Choose source")
+            self.source_button.setMinimumHeight(36)
             self.source_button.clicked.connect(self._choose_source)
             self.output_edit = QLineEdit()
+            self.output_edit.setMinimumHeight(36)
             self.output_edit.setPlaceholderText("Choose a separate output directory")
             self.output_edit.setAccessibleName("Output directory")
             self.output_edit.textChanged.connect(self._output_changed)
             self.output_button = QPushButton("Choose output")
+            self.output_button.setMinimumHeight(36)
             self.output_button.clicked.connect(self._choose_output)
             location_grid.addWidget(QLabel("Source"), 0, 0)
             location_grid.addWidget(self.source_edit, 0, 1)
@@ -209,6 +218,9 @@ else:
             location_grid.addWidget(self.output_edit, 1, 1)
             location_grid.addWidget(self.output_button, 1, 2)
             self.scan_button = QPushButton("Scan")
+            self.scan_button.setObjectName("primaryButton")
+            self.scan_button.setMinimumWidth(104)
+            self.scan_button.setMinimumHeight(82)
             self.scan_button.setDefault(True)
             self.scan_button.clicked.connect(self._start_scan)
             location_grid.addWidget(self.scan_button, 0, 3, 2, 1)
@@ -232,20 +244,25 @@ else:
                 stats.addWidget(widget, 1)
             root.addLayout(stats)
             self.type_distribution_label = QLabel("Types: none")
+            self.type_distribution_label.setObjectName("typeDistribution")
             self.type_distribution_label.setAccessibleName("Detected type distribution")
             root.addWidget(self.type_distribution_label)
 
             filters = QHBoxLayout()
+            filters.setSpacing(10)
             filters.addWidget(QLabel("Filter"))
             self.filter_edit = QLineEdit()
+            self.filter_edit.setMinimumHeight(36)
             self.filter_edit.setPlaceholderText("Filter by file name or path")
             self.filter_edit.setAccessibleName("File filter")
             self.filter_edit.textChanged.connect(self._apply_filter)
             self.status_filter = QComboBox()
+            self.status_filter.setMinimumHeight(36)
             self.status_filter.setAccessibleName("Status filter")
             self.status_filter.addItems(["All statuses", "Recognized", "Unrecognized", "Skipped", "Processed"])
             self.status_filter.currentTextChanged.connect(self._apply_filter)
             self.type_filter = QComboBox()
+            self.type_filter.setMinimumHeight(36)
             self.type_filter.setAccessibleName("Type filter")
             self.type_filter.addItem("All types", None)
             self.type_filter.currentTextChanged.connect(self._apply_filter)
@@ -264,27 +281,40 @@ else:
             self.table.setAlternatingRowColors(True)
             self.table.itemSelectionChanged.connect(self._selection_changed)
             self.table.setAccessibleName("Scanned files")
+            self.table.setMinimumHeight(250)
+            self.table.verticalHeader().setDefaultSectionSize(34)
+            self.table.verticalHeader().setVisible(False)
             header = self.table.horizontalHeader()
+            header.setMinimumHeight(36)
             header.setStretchLastSection(True)
             header.setSectionResizeMode(0, header.ResizeMode.Stretch)
             header.setSectionResizeMode(4, header.ResizeMode.ResizeToContents)
             header.setSectionResizeMode(5, header.ResizeMode.Stretch)
 
             detail = QGroupBox("Selected file")
+            detail.setObjectName("detailGroup")
+            detail.setMinimumHeight(245)
             detail_layout = QVBoxLayout(detail)
+            detail_layout.setContentsMargins(14, 18, 14, 14)
+            detail_layout.setSpacing(8)
             self.selected_label = QLabel("No file selected")
+            self.selected_label.setObjectName("selectedFile")
             self.selected_label.setWordWrap(True)
             self.explanation_label = QLabel("Select a row to see detection details.")
+            self.explanation_label.setObjectName("detailText")
             self.explanation_label.setWordWrap(True)
             self.restore_error_label = QLabel("")
             self.restore_error_label.setObjectName("errorDetail")
             self.restore_error_label.setWordWrap(True)
             self.extension_edit = QLineEdit()
+            self.extension_edit.setMinimumHeight(36)
             self.extension_edit.setPlaceholderText("jpg, pdf, or another target extension")
             self.extension_edit.setAccessibleName("Manual extension")
             self.apply_extension_button = QPushButton("Apply extension")
+            self.apply_extension_button.setMinimumHeight(36)
             self.apply_extension_button.clicked.connect(self._apply_extension)
             self.skip_button = QPushButton("Skip file")
+            self.skip_button.setMinimumHeight(36)
             self.skip_button.clicked.connect(self._toggle_skip)
             extension_row = QHBoxLayout()
             extension_row.addWidget(QLabel("Target extension"))
@@ -292,6 +322,7 @@ else:
             extension_row.addWidget(self.apply_extension_button)
             extension_row.addWidget(self.skip_button)
             self.hex_preview = HexPreview()
+            self.hex_preview.setMinimumHeight(104)
             detail_layout.addWidget(self.selected_label)
             detail_layout.addWidget(self.explanation_label)
             detail_layout.addWidget(self.restore_error_label)
@@ -303,37 +334,48 @@ else:
             splitter.addWidget(self.table)
             splitter.addWidget(detail)
             splitter.setStretchFactor(0, 3)
-            splitter.setStretchFactor(1, 2)
+            splitter.setStretchFactor(1, 1)
+            splitter.setSizes([430, 280])
             root.addWidget(splitter, 1)
 
             actions = QHBoxLayout()
             actions.addWidget(QLabel("Conflict"))
             self.conflict_combo = QComboBox()
+            self.conflict_combo.setMinimumHeight(36)
             self.conflict_combo.setAccessibleName("Conflict strategy")
             self.conflict_combo.addItem("Skip existing files", ConflictStrategy.SKIP)
             self.conflict_combo.addItem("Rename existing files", ConflictStrategy.RENAME)
             self.conflict_combo.addItem("Overwrite existing files", ConflictStrategy.OVERWRITE)
             actions.addWidget(self.conflict_combo)
             self.progress = QProgressBar()
+            self.progress.setMinimumHeight(18)
             self.progress.setTextVisible(True)
             self.progress.setFormat("Idle")
             actions.addWidget(self.progress, 1)
             self.restore_button = QPushButton("Start restore")
+            self.restore_button.setObjectName("primaryButton")
+            self.restore_button.setMinimumHeight(38)
             self.restore_button.clicked.connect(self._start_restore)
             self.cancel_button = QPushButton("Cancel")
+            self.cancel_button.setMinimumHeight(38)
             self.cancel_button.clicked.connect(self._cancel_task)
             actions.addWidget(self.restore_button)
             actions.addWidget(self.cancel_button)
             root.addLayout(actions)
 
             report_actions = QHBoxLayout()
+            report_actions.setSpacing(8)
             self.open_output_button = QPushButton("Open output directory")
+            self.open_output_button.setMinimumHeight(34)
             self.open_output_button.clicked.connect(self._open_output_directory)
             self.open_report_button = QPushButton("Open report")
+            self.open_report_button.setMinimumHeight(34)
             self.open_report_button.clicked.connect(self._open_report)
             self.open_log_button = QPushButton("Open log")
+            self.open_log_button.setMinimumHeight(34)
             self.open_log_button.clicked.connect(self._open_log)
             self.export_report_button = QPushButton("Export report")
+            self.export_report_button.setMinimumHeight(34)
             self.export_report_button.clicked.connect(self._export_report)
             report_actions.addWidget(QLabel("Completed run"))
             report_actions.addWidget(self.open_output_button)
@@ -345,6 +387,7 @@ else:
 
             self.status_label = QLabel("Choose a source directory, then scan.")
             self.status_label.setObjectName("status")
+            self.status_label.setMinimumHeight(24)
             self.error_label = QLabel("")
             self.error_label.setObjectName("error")
             self.error_label.setWordWrap(True)
@@ -356,8 +399,10 @@ else:
         @staticmethod
         def _stat_widget(label: str) -> QWidget:
             widget = QWidget()
+            widget.setObjectName("statCard")
             layout = QVBoxLayout(widget)
-            layout.setContentsMargins(8, 5, 8, 5)
+            layout.setContentsMargins(12, 9, 12, 9)
+            layout.setSpacing(2)
             value = QLabel("0")
             value.setObjectName("statValue")
             name = QLabel(label)
@@ -867,43 +912,184 @@ else:
 
         def _apply_theme(self) -> None:
             palette = QPalette()
-            text_color = "#F8FAFC" if self._dark_theme else "#0F172A"
-            muted_color = "#CBD5E1" if self._dark_theme else "#64748B"
-            label_color = "#E2E8F0" if self._dark_theme else "#475569"
-            border_color = "#475569" if self._dark_theme else "#CBD5E1"
+            colors = {
+                "window": "#101827" if self._dark_theme else "#F4F7FB",
+                "surface": "#172235" if self._dark_theme else "#FFFFFF",
+                "surface_alt": "#1D2B3D" if self._dark_theme else "#F8FAFC",
+                "input": "#111C2C" if self._dark_theme else "#FFFFFF",
+                "text": "#F1F5F9" if self._dark_theme else "#142033",
+                "muted": "#AFC0D4" if self._dark_theme else "#5B6B82",
+                "label": "#D8E2EE" if self._dark_theme else "#334155",
+                "border": "#34465C" if self._dark_theme else "#D7E0EB",
+                "primary": "#5B8DEF" if self._dark_theme else "#2563EB",
+                "primary_hover": "#78A3FF" if self._dark_theme else "#1D4ED8",
+                "selection": "#2E4F83" if self._dark_theme else "#DBEAFE",
+                "selection_text": "#FFFFFF" if self._dark_theme else "#163B75",
+                "error": "#FCA5A5" if self._dark_theme else "#B42318",
+            }
             if self._dark_theme:
-                palette.setColor(QPalette.ColorRole.Window, QColor("#111827"))
-                palette.setColor(QPalette.ColorRole.Base, QColor("#1F2937"))
-                palette.setColor(QPalette.ColorRole.AlternateBase, QColor("#243244"))
-                palette.setColor(QPalette.ColorRole.Text, QColor("#F8FAFC"))
-                palette.setColor(QPalette.ColorRole.WindowText, QColor("#F8FAFC"))
+                palette.setColor(QPalette.ColorRole.Window, QColor(colors["window"]))
+                palette.setColor(QPalette.ColorRole.Base, QColor(colors["input"]))
+                palette.setColor(QPalette.ColorRole.AlternateBase, QColor(colors["surface_alt"]))
             else:
-                palette.setColor(QPalette.ColorRole.Window, QColor("#F8FAFC"))
-                palette.setColor(QPalette.ColorRole.Base, QColor("#FFFFFF"))
-                palette.setColor(QPalette.ColorRole.AlternateBase, QColor("#F1F5F9"))
-                palette.setColor(QPalette.ColorRole.Text, QColor("#0F172A"))
-                palette.setColor(QPalette.ColorRole.WindowText, QColor("#0F172A"))
+                palette.setColor(QPalette.ColorRole.Window, QColor(colors["window"]))
+                palette.setColor(QPalette.ColorRole.Base, QColor(colors["input"]))
+                palette.setColor(QPalette.ColorRole.AlternateBase, QColor(colors["surface_alt"]))
+            palette.setColor(QPalette.ColorRole.Text, QColor(colors["text"]))
+            palette.setColor(QPalette.ColorRole.WindowText, QColor(colors["text"]))
+            palette.setColor(QPalette.ColorRole.Button, QColor(colors["surface"]))
+            palette.setColor(QPalette.ColorRole.ButtonText, QColor(colors["text"]))
+            palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(colors["muted"]))
+            palette.setColor(QPalette.ColorRole.Highlight, QColor(colors["selection"]))
+            palette.setColor(QPalette.ColorRole.HighlightedText, QColor(colors["selection_text"]))
             self.setPalette(palette)
-            stylesheet = """
-                QWidget { font-size: 13px; }
-                QLabel#title { font-size: 22px; font-weight: 700; color: __TEXT_COLOR__; }
-                QLabel#subtitle { color: __MUTED_COLOR__; }
-                QLabel#statValue { font-size: 20px; font-weight: 700; color: #2563EB; }
-                QLabel#statLabel { color: __LABEL_COLOR__; }
-                QLabel#status { font-weight: 600; }
-                QLabel#error { color: #B91C1C; }
-                QLabel#errorDetail { color: #B91C1C; }
-                QGroupBox { border: 1px solid __BORDER_COLOR__; border-radius: 5px; margin-top: 8px; padding-top: 9px; }
-                QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; }
-                QPushButton { padding: 6px 11px; }
-                QPushButton:focus, QLineEdit:focus, QComboBox:focus, QTableWidget:focus, QPlainTextEdit:focus {
-                    border: 2px solid #2563EB;
-                }
-                QPushButton:disabled { color: #94A3B8; }
-                """
-            self.setStyleSheet(
-                stylesheet.replace("__TEXT_COLOR__", text_color)
-                .replace("__MUTED_COLOR__", muted_color)
-                .replace("__LABEL_COLOR__", label_color)
-                .replace("__BORDER_COLOR__", border_color)
-            )
+            stylesheet = f"""
+                QWidget {{
+                    color: {colors['text']};
+                    font-size: 13px;
+                }}
+                QWidget#centralWidget {{
+                    background: {colors['window']};
+                }}
+                QLabel#title {{
+                    color: {colors['text']};
+                    font-size: 25px;
+                    font-weight: 700;
+                }}
+                QLabel#subtitle {{
+                    color: {colors['muted']};
+                    font-size: 14px;
+                }}
+                QLabel#statValue {{
+                    color: {colors['primary']};
+                    font-size: 20px;
+                    font-weight: 700;
+                }}
+                QLabel#statLabel {{
+                    color: {colors['muted']};
+                    font-size: 12px;
+                }}
+                QWidget#statCard {{
+                    background: {colors['surface']};
+                    border: 1px solid {colors['border']};
+                    border-radius: 8px;
+                }}
+                QLabel#typeDistribution {{
+                    color: {colors['muted']};
+                    padding: 2px 4px;
+                }}
+                QLabel#status {{
+                    color: {colors['label']};
+                    font-weight: 600;
+                }}
+                QLabel#error, QLabel#errorDetail {{
+                    color: {colors['error']};
+                }}
+                QLabel#selectedFile {{
+                    color: {colors['text']};
+                    font-weight: 600;
+                }}
+                QLabel#detailText, QLabel#previewPath {{
+                    color: {colors['muted']};
+                }}
+                QGroupBox {{
+                    color: {colors['label']};
+                    background: {colors['surface']};
+                    border: 1px solid {colors['border']};
+                    border-radius: 8px;
+                    margin-top: 10px;
+                    padding-top: 12px;
+                }}
+                QGroupBox::title {{
+                    color: {colors['label']};
+                    subcontrol-origin: margin;
+                    left: 12px;
+                    padding: 0 6px;
+                    background: {colors['surface']};
+                }}
+                QLineEdit, QComboBox, QPlainTextEdit, QTableWidget {{
+                    color: {colors['text']};
+                    background: {colors['input']};
+                    border: 1px solid {colors['border']};
+                    border-radius: 6px;
+                }}
+                QLineEdit, QComboBox {{
+                    padding: 5px 9px;
+                }}
+                QLineEdit::placeholder {{
+                    color: {colors['muted']};
+                }}
+                QComboBox QAbstractItemView {{
+                    color: {colors['text']};
+                    background: {colors['surface']};
+                    selection-background-color: {colors['selection']};
+                    selection-color: {colors['selection_text']};
+                    border: 1px solid {colors['border']};
+                }}
+                QPushButton {{
+                    color: {colors['text']};
+                    background: {colors['surface']};
+                    border: 1px solid {colors['border']};
+                    border-radius: 6px;
+                    padding: 7px 12px;
+                    font-weight: 600;
+                }}
+                QPushButton:hover {{
+                    background: {colors['surface_alt']};
+                    border-color: {colors['primary']};
+                }}
+                QPushButton:pressed {{
+                    background: {colors['selection']};
+                }}
+                QPushButton#primaryButton {{
+                    color: #FFFFFF;
+                    background: {colors['primary']};
+                    border-color: {colors['primary']};
+                }}
+                QPushButton#primaryButton:hover {{
+                    background: {colors['primary_hover']};
+                    border-color: {colors['primary_hover']};
+                }}
+                QPushButton:disabled {{
+                    color: {colors['muted']};
+                    background: {colors['surface_alt']};
+                    border-color: {colors['border']};
+                }}
+                QTableWidget {{
+                    alternate-background-color: {colors['surface_alt']};
+                    gridline-color: {colors['border']};
+                    selection-background-color: {colors['selection']};
+                    selection-color: {colors['selection_text']};
+                }}
+                QTableWidget::item {{
+                    padding: 5px;
+                }}
+                QHeaderView::section {{
+                    color: {colors['label']};
+                    background: {colors['surface_alt']};
+                    border: 0;
+                    border-bottom: 1px solid {colors['border']};
+                    padding: 8px 6px;
+                    font-weight: 600;
+                }}
+                QProgressBar {{
+                    color: {colors['text']};
+                    background: {colors['surface_alt']};
+                    border: 1px solid {colors['border']};
+                    border-radius: 5px;
+                    text-align: center;
+                }}
+                QProgressBar::chunk {{
+                    background: {colors['primary']};
+                    border-radius: 4px;
+                }}
+                QSplitter::handle {{
+                    background: {colors['border']};
+                    height: 6px;
+                }}
+                QPushButton:focus, QLineEdit:focus, QComboBox:focus,
+                QTableWidget:focus, QPlainTextEdit:focus {{
+                    border: 2px solid {colors['primary']};
+                }}
+            """
+            self.setStyleSheet(stylesheet)
