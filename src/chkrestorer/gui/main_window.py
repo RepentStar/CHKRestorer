@@ -75,6 +75,8 @@ try:
         QMessageBox,
         QProgressBar,
         QPushButton,
+        QScrollArea,
+        QSizePolicy,
         QSplitter,
         QTableWidget,
         QTableWidgetItem,
@@ -141,8 +143,8 @@ else:
             self._report_text_path: Path | None = None
 
             self.setWindowTitle("CHKRestorer")
-            self.setMinimumSize(900, 680)
-            self.resize(1120, 820)
+            self.setMinimumSize(720, 520)
+            self.resize(980, 680)
             self._build_ui()
             self._apply_theme()
             self._update_controls()
@@ -172,6 +174,9 @@ else:
         def _build_ui(self) -> None:
             central = QWidget()
             central.setObjectName("centralWidget")
+            central.setSizePolicy(
+                QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+            )
             root = QVBoxLayout(central)
             root.setContentsMargins(24, 20, 24, 18)
             root.setSpacing(12)
@@ -394,7 +399,19 @@ else:
             root.addWidget(self.status_label)
             root.addWidget(self.error_label)
 
-            self.setCentralWidget(central)
+            scroll_area = QScrollArea()
+            scroll_area.setObjectName("workspaceScroll")
+            scroll_area.setWidgetResizable(True)
+            scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
+            scroll_area.setHorizontalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAsNeeded
+            )
+            scroll_area.setVerticalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAsNeeded
+            )
+            scroll_area.setWidget(central)
+            self.scroll_area = scroll_area
+            self.setCentralWidget(scroll_area)
 
         @staticmethod
         def _stat_widget(label: str) -> QWidget:
@@ -951,6 +968,13 @@ else:
                 QWidget#centralWidget {{
                     background: {colors['window']};
                 }}
+                QScrollArea#workspaceScroll {{
+                    background: {colors['window']};
+                    border: 0;
+                }}
+                QScrollArea#workspaceScroll > QWidget > QWidget {{
+                    background: {colors['window']};
+                }}
                 QLabel#title {{
                     color: {colors['text']};
                     font-size: 25px;
@@ -1086,6 +1110,22 @@ else:
                 QSplitter::handle {{
                     background: {colors['border']};
                     height: 6px;
+                }}
+                QScrollBar:vertical {{
+                    background: {colors['surface_alt']};
+                    width: 12px;
+                    margin: 2px 0 2px 2px;
+                }}
+                QScrollBar::handle:vertical {{
+                    background: {colors['border']};
+                    border-radius: 5px;
+                    min-height: 36px;
+                }}
+                QScrollBar::handle:vertical:hover {{
+                    background: {colors['muted']};
+                }}
+                QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+                    height: 0;
                 }}
                 QPushButton:focus, QLineEdit:focus, QComboBox:focus,
                 QTableWidget:focus, QPlainTextEdit:focus {{
