@@ -298,7 +298,10 @@ else:
 
             detail = QGroupBox("Selected file")
             detail.setObjectName("detailGroup")
-            detail.setMinimumHeight(245)
+            detail.setMinimumHeight(390)
+            detail.setSizePolicy(
+                QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+            )
             detail_layout = QVBoxLayout(detail)
             detail_layout.setContentsMargins(14, 18, 14, 14)
             detail_layout.setSpacing(8)
@@ -327,7 +330,8 @@ else:
             extension_row.addWidget(self.apply_extension_button)
             extension_row.addWidget(self.skip_button)
             self.hex_preview = HexPreview()
-            self.hex_preview.setMinimumHeight(104)
+            self.hex_preview.setObjectName("hexPreview")
+            self.hex_preview.setMinimumHeight(180)
             detail_layout.addWidget(self.selected_label)
             detail_layout.addWidget(self.explanation_label)
             detail_layout.addWidget(self.restore_error_label)
@@ -337,7 +341,20 @@ else:
             splitter = QSplitter()
             splitter.setOrientation(Qt.Orientation.Vertical)
             splitter.addWidget(self.table)
-            splitter.addWidget(detail)
+            detail_scroll = QScrollArea()
+            detail_scroll.setObjectName("selectedFileScroll")
+            detail_scroll.setWidgetResizable(True)
+            detail_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+            detail_scroll.setHorizontalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+            )
+            detail_scroll.setVerticalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAsNeeded
+            )
+            detail_scroll.setWidget(detail)
+            detail_scroll.setMinimumHeight(245)
+            self.selected_file_scroll = detail_scroll
+            splitter.addWidget(detail_scroll)
             splitter.setStretchFactor(0, 3)
             splitter.setStretchFactor(1, 1)
             splitter.setSizes([430, 280])
@@ -975,6 +992,13 @@ else:
                 QScrollArea#workspaceScroll > QWidget > QWidget {{
                     background: {colors['window']};
                 }}
+                QScrollArea#selectedFileScroll {{
+                    background: {colors['surface_alt']};
+                    border: 0;
+                }}
+                QScrollArea#selectedFileScroll > QWidget > QWidget {{
+                    background: {colors['surface_alt']};
+                }}
                 QLabel#title {{
                     color: {colors['text']};
                     font-size: 25px;
@@ -1016,6 +1040,15 @@ else:
                 QLabel#detailText, QLabel#previewPath {{
                     color: {colors['muted']};
                 }}
+                QGroupBox#detailGroup {{
+                    background: {colors['surface_alt']};
+                }}
+                QGroupBox#detailGroup::title {{
+                    background: {colors['surface_alt']};
+                }}
+                QWidget#hexPreview {{
+                    background: {colors['surface_alt']};
+                }}
                 QGroupBox {{
                     color: {colors['label']};
                     background: {colors['surface']};
@@ -1038,7 +1071,7 @@ else:
                     border-radius: 6px;
                 }}
                 QLineEdit, QComboBox {{
-                    padding: 5px 9px;
+                    padding: 5px 32px 5px 9px;
                 }}
                 QLineEdit::placeholder {{
                     color: {colors['muted']};
@@ -1049,6 +1082,23 @@ else:
                     selection-background-color: {colors['selection']};
                     selection-color: {colors['selection_text']};
                     border: 1px solid {colors['border']};
+                }}
+                QComboBox::drop-down {{
+                    subcontrol-origin: padding;
+                    subcontrol-position: top right;
+                    width: 28px;
+                    background: {colors['surface_alt']};
+                    border-left: 1px solid {colors['border']};
+                    border-top-right-radius: 6px;
+                    border-bottom-right-radius: 6px;
+                }}
+                QComboBox::down-arrow {{
+                    image: none;
+                    width: 0;
+                    height: 0;
+                    border-left: 5px solid transparent;
+                    border-right: 5px solid transparent;
+                    border-top: 6px solid {colors['muted']};
                 }}
                 QPushButton {{
                     color: {colors['text']};

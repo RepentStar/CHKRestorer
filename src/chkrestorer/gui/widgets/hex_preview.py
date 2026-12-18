@@ -28,6 +28,7 @@ def format_hex(data: bytes) -> str:
 
 
 try:
+    from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QLabel, QPlainTextEdit, QVBoxLayout, QWidget
 except ImportError as error:  # pragma: no cover - depends on environment
     _qt_error = error
@@ -46,10 +47,17 @@ else:
             self.path_label = QLabel("No file selected")
             self.path_label.setObjectName("previewPath")
             self.editor = QPlainTextEdit()
+            self.editor.setObjectName("hexEditor")
             self.editor.setReadOnly(True)
             self.editor.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+            self.editor.setHorizontalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAsNeeded
+            )
+            self.editor.setVerticalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAsNeeded
+            )
             self.editor.setPlaceholderText("Select a file to inspect its first 256 bytes.")
-            self.editor.setMinimumHeight(132)
+            self.editor.setMinimumHeight(128)
             layout = QVBoxLayout(self)
             layout.setContentsMargins(0, 0, 0, 0)
             layout.addWidget(self.path_label)
