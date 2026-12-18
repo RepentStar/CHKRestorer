@@ -4,3 +4,13 @@ Include
 Lib
 Scripts
 pyvenv.cfg
+.venv
+.pytest_cache
+.ruff_cache
+*.py[cod]
+build/
+dist/
+*.egg-info/
+reports/
+.coverage
+htmlcov/

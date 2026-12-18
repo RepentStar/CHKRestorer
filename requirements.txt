@@ -1,2 +1,5 @@
+# Compatibility list only. Canonical metadata and lock resolution live in
+# pyproject.toml and uv.lock; use `uv sync` for a project environment.
 filetype==1.2.0
 rich==13.6.0
+PySide6>=6.7

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chkrestorer"
+version = "0.1.0"
+description = "Safely scan and restore files recovered as CHK fragments"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "CHKRestorer contributors" }]
+dependencies = [
+    "PySide6>=6.7",
+    "filetype>=1.2",
+    "rich>=13.6",
+]
+
+[project.scripts]
+chkrestorer = "chkrestorer.cli.app:main"
+chkrestorer-gui = "chkrestorer.gui.app:main"
+test = "pytest:main"
+build-windows = "build_tools.build_windows:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+]
+build = [
+    "Nuitka>=2.6",
+    "ordered-set>=4.1",
+    "zstandard>=0.23",
+    "twine>=6.1",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["chkrestorer*", "build_tools*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"

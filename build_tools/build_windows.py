@@ -1,0 +1,352 @@
+"""Build the initial standalone Windows GUI release with Nuitka.
+
+The helper keeps command construction separate from execution so a dry run can
+be used on any platform.  It writes release metadata and user instructions to
+the same output directory as the standalone application.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import zipfile
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+APPLICATION_NAME = "CHKRestorer"
+EXECUTABLE_NAME = "CHKRestorer.exe"
+APP_DIRECTORY_NAME = "CHKRestorer.dist"
+DEFAULT_OUTPUT_DIR = Path("build") / "windows"
+PROTECTED_OUTPUT_DIR_NAMES = (
+    "src",
+    "tests",
+    "build_tools",
+    ".git",
+    ".venv",
+    "Lib",
+    "Scripts",
+)
+
+
+def _project_version(root: Path) -> str:
+    project_file = root / "pyproject.toml"
+    import tomllib
+
+    with project_file.open("rb") as file:
+        project = tomllib.load(file)
+    return str(project["project"]["version"])
+
+
+def _git_value(root: Path, *arguments: str) -> str:
+    result = subprocess.run(
+        ["git", *arguments],
+        cwd=root,
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    if result.returncode != 0:
+        return "unknown"
+    return result.stdout.strip() or "unknown"
+
+
+def git_info(root: Path) -> dict[str, Any]:
+    """Collect version and worktree information without requiring a clean tree."""
+    status = _git_value(root, "status", "--short")
+    changes = _git_value(root, "log", "-5", "--oneline")
+    return {
+        "branch": _git_value(root, "branch", "--show-current"),
+        "commit": _git_value(root, "rev-parse", "--short", "HEAD"),
+        "dirty": bool(status and status != "unknown"),
+        "status": status,
+        "recent_changes": changes.splitlines() if changes != "unknown" else [],
+    }
+
+
+def build_command(root: Path, output_dir: Path, version: str) -> list[str]:
+    """Return the safe argument-list command for the standalone GUI build."""
+    del root  # The command is run with the repository root as its working directory.
+    return [
+        str(sys.executable),
+        "-m",
+        "nuitka",
+        "--standalone",
+        "--windows-console-mode=disable",
+        "--enable-plugin=pyside6",
+        "--include-qt-plugins=platforms,styles",
+        "--include-package=chkrestorer",
+        "--include-package=PySide6",
+        "--include-package=shiboken6",
+        "--include-package-data=PySide6",
+        f"--output-dir={output_dir}",
+        f"--output-filename={EXECUTABLE_NAME}",
+        f"--product-version={version}",
+        f"--file-version={version}.0",
+        f"--file-description={APPLICATION_NAME} standalone GUI",
+        f"--product-name={APPLICATION_NAME}",
+        "src/chkrestorer/gui/app.py",
+    ]
+
+
+def build_environment(root: Path) -> dict[str, str]:
+    """Return an environment that makes the ``src`` package layout importable."""
+    environment = os.environ.copy()
+    source_path = str(root / "src")
+    existing_path = environment.get("PYTHONPATH")
+    environment["PYTHONPATH"] = (
+        source_path
+        if not existing_path
+        else os.pathsep.join((source_path, existing_path))
+    )
+    return environment
+
+
+def _validate_output_dir(root: Path, output_dir: Path) -> None:
+    """Reject output paths that can overwrite project or environment files."""
+    if output_dir == root:
+        raise ValueError("Unsafe output directory: the repository root is not allowed")
+
+    protected_directories = [root / name for name in PROTECTED_OUTPUT_DIR_NAMES]
+    if any(
+        output_dir == protected or protected in output_dir.parents
+        for protected in protected_directories
+    ):
+        raise ValueError(
+            "Unsafe output directory: release files cannot be written inside "
+            "src, tests, build_tools, .git, .venv, Lib, or Scripts"
+        )
+
+
+def _instructions(metadata: dict[str, Any]) -> str:
+    return f"""{APPLICATION_NAME} {metadata['version']} Windows release
+
+Build mode: {metadata['build_mode']}
+Executable: {metadata['executable']}
+Application directory: {metadata['application_directory']}
+Built at: {metadata['built_at']}
+
+Usage
+-----
+Run {metadata['executable']} to open the GUI. Select a source directory,
+review detected files, choose an output directory, and restore recognized
+files. The source directory is preserved; reports and logs are written by the
+application according to the selected operation.
+
+Archive: {metadata.get('archive_path', 'not created')}
+Archive result: {metadata.get('archive_result', 'not-run')}
+
+This release uses Nuitka standalone mode and includes the PySide6 Qt runtime.
+The generated directory must stay beside the executable.
+
+Changes
+-------
+{metadata['changes']}
+"""
+
+
+def write_release_files(output_dir: Path, metadata: dict[str, Any]) -> tuple[Path, Path]:
+    """Write machine-readable metadata and human-readable release notes."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    metadata_path = output_dir / "release-metadata.json"
+    instructions_path = output_dir / "README.txt"
+    metadata_path.write_text(
+        json.dumps(metadata, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    instructions_path.write_text(_instructions(metadata), encoding="utf-8")
+    return metadata_path, instructions_path
+
+
+def _archive_path(output_dir: Path, version: str) -> Path:
+    return output_dir.parent / f"{APPLICATION_NAME}-{version}-windows.zip"
+
+
+def create_release_archive(output_dir: Path, archive_path: Path) -> Path:
+    """Create a compressed archive containing the standalone release files."""
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{archive_path.stem}-", suffix=".tmp", dir=archive_path.parent
+    )
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+    try:
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name in (EXECUTABLE_NAME, APP_DIRECTORY_NAME, "release-metadata.json", "README.txt"):
+                path = output_dir / name
+                if path.is_dir():
+                    for child in path.rglob("*"):
+                        if child.is_file():
+                            archive.write(child, child.relative_to(output_dir))
+                elif path.is_file():
+                    archive.write(path, path.relative_to(output_dir))
+                else:
+                    raise FileNotFoundError(f"Release artifact is missing: {path}")
+        os.replace(temporary, archive_path)
+        return archive_path
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="validate and print the Nuitka command without building",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_OUTPUT_DIR,
+        help="directory for the standalone application and release files",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arguments = _parser().parse_args(argv)
+    root = Path(__file__).resolve().parents[1]
+    output_dir = arguments.output_dir
+    if not output_dir.is_absolute():
+        output_dir = root / output_dir
+    output_dir = output_dir.resolve()
+    try:
+        _validate_output_dir(root, output_dir)
+    except ValueError as error:
+        print(str(error), file=sys.stderr)
+        return 2
+
+    version = _project_version(root)
+    command = build_command(root, output_dir, version)
+    repository = git_info(root)
+    changes = "\n".join(repository["recent_changes"]) or "No changelog entries found."
+    metadata: dict[str, Any] = {
+        "application": APPLICATION_NAME,
+        "version": version,
+        "build_mode": "standalone",
+        "dry_run": bool(arguments.dry_run),
+        "executable": EXECUTABLE_NAME,
+        "application_directory": APP_DIRECTORY_NAME,
+        "output_directory": str(output_dir),
+        "built_at": datetime.now(UTC).isoformat(),
+        "usage": [
+            f"Run {EXECUTABLE_NAME} beside {APP_DIRECTORY_NAME}.",
+            "Choose a source and separate output directory in the GUI.",
+            "Review detected files before restoring them.",
+        ],
+        "changes": changes,
+        "git": repository,
+        "command": command,
+        "build_result": "dry-run" if arguments.dry_run else "pending",
+        "archive_path": str(_archive_path(output_dir, version)),
+        "archive_result": "not-run",
+    }
+
+    if arguments.dry_run:
+        metadata_path, instructions_path = write_release_files(output_dir, metadata)
+        print("DRY RUN: Nuitka command")
+        print(subprocess.list2cmdline(command))
+        print(f"Release metadata: {metadata_path}")
+        print(f"Release instructions: {instructions_path}")
+        return 0
+
+    if platform.system() != "Windows":
+        metadata["build_result"] = "unsupported-platform"
+        write_release_files(output_dir, metadata)
+        print("Windows standalone builds must run on Windows.", file=sys.stderr)
+        return 2
+
+    sync_command = ["uv", "sync", "--group", "build"]
+    try:
+        sync_result = subprocess.run(
+            sync_command,
+            cwd=root,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+    except FileNotFoundError as error:
+        metadata["build_result"] = "environment-sync-failed"
+        metadata_path, instructions_path = write_release_files(output_dir, metadata)
+        details = error.strerror or str(error)
+        print(
+            "Could not start uv sync --group build: "
+            f"uv executable was not found ({details})",
+            file=sys.stderr,
+        )
+        print(f"Release metadata: {metadata_path}")
+        print(f"Release instructions: {instructions_path}")
+        return 2
+    if sync_result.returncode != 0:
+        metadata["build_result"] = "environment-sync-failed"
+        write_release_files(output_dir, metadata)
+        details = sync_result.stderr.strip() or sync_result.stdout.strip()
+        print(
+            "uv sync --group build failed with exit code "
+            f"{sync_result.returncode}{': ' + details if details else ''}",
+            file=sys.stderr,
+        )
+        return sync_result.returncode or 2
+
+    print("Building standalone Windows GUI with Nuitka...")
+    result = subprocess.run(
+        command,
+        cwd=root,
+        env=build_environment(root),
+        check=False,
+    )
+    missing_artifacts: list[str] = []
+    if result.returncode == 0:
+        expected_artifacts = (
+            (output_dir / EXECUTABLE_NAME, "file"),
+            (output_dir / APP_DIRECTORY_NAME, "directory"),
+        )
+        missing_artifacts = [
+            str(path)
+            for path, artifact_type in expected_artifacts
+            if not (path.is_file() if artifact_type == "file" else path.is_dir())
+        ]
+    if result.returncode != 0:
+        metadata["build_result"] = "failed"
+    elif missing_artifacts:
+        metadata["build_result"] = "incomplete"
+    else:
+        metadata["build_result"] = "success"
+    metadata_path, instructions_path = write_release_files(output_dir, metadata)
+    print(f"Release metadata: {metadata_path}")
+    print(f"Release instructions: {instructions_path}")
+    if result.returncode == 0 and not missing_artifacts:
+        archive_path = Path(metadata["archive_path"])
+        metadata["archive_result"] = "success"
+        write_release_files(output_dir, metadata)
+        try:
+            create_release_archive(output_dir, archive_path)
+        except (OSError, ValueError, zipfile.BadZipFile) as error:
+            metadata["archive_result"] = "failed"
+            metadata["build_result"] = "archive-failed"
+            write_release_files(output_dir, metadata)
+            print(f"Release archive failed: {type(error).__name__}: {error}", file=sys.stderr)
+            return 4
+        print(f"Build complete: {output_dir / EXECUTABLE_NAME}")
+        print(f"Release archive: {archive_path}")
+    elif missing_artifacts:
+        print(
+            "Build incomplete; expected release artifacts are missing: "
+            + ", ".join(missing_artifacts),
+            file=sys.stderr,
+        )
+        return 3
+    else:
+        print(f"Build failed with exit code {result.returncode}.", file=sys.stderr)
+    return result.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
