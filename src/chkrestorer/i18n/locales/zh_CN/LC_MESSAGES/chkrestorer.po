@@ -1,0 +1,480 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Scan"
+msgstr "扫描"
+
+msgid "Conflict"
+msgstr "冲突处理"
+
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} 个文件"
+
+msgid "CHK file recovery utility"
+msgstr "CHK 文件恢复工具"
+
+msgid "interface language (default: system language)"
+msgstr "界面语言（默认：系统语言）"
+
+msgid "scan a source directory"
+msgstr "扫描源目录"
+
+msgid "source directory"
+msgstr "源目录"
+
+msgid "restore recognized files"
+msgstr "恢复已识别的文件"
+
+msgid "output directory"
+msgstr "输出目录"
+
+msgid "how to handle an existing target (default: skip)"
+msgstr "如何处理已存在的目标文件（默认：跳过）"
+
+msgid "confirm overwrite of existing targets (required with --conflict overwrite)"
+msgstr "确认覆盖已存在的目标文件（使用 --conflict overwrite 时必需）"
+
+msgid "unsupported command: {command}"
+msgstr "不支持的命令：{command}"
+
+msgid "Scanned"
+msgstr "已扫描"
+
+msgid "Files"
+msgstr "文件数"
+
+msgid "Recognized"
+msgstr "已识别"
+
+msgid "Unrecognized"
+msgstr "未识别"
+
+msgid "--conflict overwrite requires explicit confirmation; add --yes to continue"
+msgstr "--conflict overwrite 需要明确确认；请添加 --yes 继续"
+
+msgid "Restore completed with {count} failed item(s)."
+msgstr "恢复完成，但有 {count} 个项目失败。"
+
+msgid "error"
+msgstr "错误"
+
+msgid "Recovery report"
+msgstr "恢复报告"
+
+msgid "source_dir"
+msgstr "源目录"
+
+msgid "output_dir"
+msgstr "输出目录"
+
+msgid "conflict_strategy"
+msgstr "冲突策略"
+
+msgid "started_at"
+msgstr "开始时间"
+
+msgid "completed_at"
+msgstr "完成时间"
+
+msgid "duration_seconds"
+msgstr "耗时（秒）"
+
+msgid "counts"
+msgstr "统计"
+
+msgid "items"
+msgstr "项目"
+
+msgid "none"
+msgstr "无"
+
+msgid "source"
+msgstr "源文件"
+
+msgid "target"
+msgstr "目标文件"
+
+msgid "status"
+msgstr "状态"
+
+msgid "Restored"
+msgstr "已恢复"
+
+msgid "Skipped"
+msgstr "已跳过"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Total"
+msgstr "总数"
+
+msgid "Success"
+msgstr "成功"
+
+msgid "Cancelled"
+msgstr "已取消"
+
+msgid "Pending"
+msgstr "待处理"
+
+msgid "total"
+msgstr "总数"
+
+msgid "success"
+msgstr "成功"
+
+msgid "skipped"
+msgstr "已跳过"
+
+msgid "failed"
+msgstr "失败"
+
+msgid "cancelled"
+msgstr "已取消"
+
+msgid "pending"
+msgstr "待处理"
+
+msgid "skip"
+msgstr "跳过"
+
+msgid "rename"
+msgstr "重命名"
+
+msgid "overwrite"
+msgstr "覆盖"
+
+msgid "unrecognized"
+msgstr "未识别"
+
+msgid "CHKRestorer"
+msgstr "CHKRestorer"
+
+msgid "Review CHK files before copying restored names"
+msgstr "复制恢复后的文件名之前先检查 CHK 文件"
+
+msgid "Light theme"
+msgstr "浅色主题"
+
+msgid "Dark theme"
+msgstr "深色主题"
+
+msgid "Switch between light and dark themes"
+msgstr "切换浅色和深色主题"
+
+msgid "Source"
+msgstr "源目录"
+
+msgid "Output"
+msgstr "输出目录"
+
+msgid "Locations"
+msgstr "位置"
+
+msgid "Choose source"
+msgstr "选择源目录"
+
+msgid "Choose output"
+msgstr "选择输出目录"
+
+msgid "Filter"
+msgstr "筛选"
+
+msgid "Filter by file name or path"
+msgstr "按文件名或路径筛选"
+
+msgid "All statuses"
+msgstr "所有状态"
+
+msgid "Processed"
+msgstr "已处理"
+
+msgid "All types"
+msgstr "所有类型"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Types"
+msgstr "类型"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Target name"
+msgstr "目标名称"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Selected file"
+msgstr "选中的文件"
+
+msgid "No file selected"
+msgstr "未选择文件"
+
+msgid "Select a row to see detection details."
+msgstr "选择一行以查看识别详情。"
+
+msgid "Target extension"
+msgstr "目标扩展名"
+
+msgid "jpg, pdf, or another target extension"
+msgstr "jpg、pdf 或其他目标扩展名"
+
+msgid "Apply extension"
+msgstr "应用扩展名"
+
+msgid "Skip file"
+msgstr "跳过文件"
+
+msgid "Unskip file"
+msgstr "取消跳过"
+
+msgid "Conflict"
+msgstr "冲突处理"
+
+msgid "Skip existing files"
+msgstr "跳过已存在文件"
+
+msgid "Rename existing files"
+msgstr "重命名已存在文件"
+
+msgid "Overwrite existing files"
+msgstr "覆盖已存在文件"
+
+msgid "Idle"
+msgstr "空闲"
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "Start restore"
+msgstr "开始恢复"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Completed run"
+msgstr "已完成的运行"
+
+msgid "Open output directory"
+msgstr "打开输出目录"
+
+msgid "Open report"
+msgstr "打开报告"
+
+msgid "Open log"
+msgstr "打开日志"
+
+msgid "Export report"
+msgstr "导出报告"
+
+msgid "Choose a source directory, then scan."
+msgstr "选择源目录，然后扫描。"
+
+msgid "Waiting for {label} to finish before closing..."
+msgstr "正在等待{label}完成后关闭..."
+
+msgid "The {label} operation is still running. Try closing again."
+msgstr "{label}操作仍在运行。请稍后再次关闭。"
+
+msgid "Choose a source directory before scanning."
+msgstr "扫描前请选择源目录。"
+
+msgid "Scanning source directory..."
+msgstr "正在扫描源目录..."
+
+msgid "Scan cancelled. {count} file(s) are ready for review."
+msgstr "扫描已取消。{count} 个文件已准备好供检查。"
+
+msgid "Scan complete. {count} CHK file(s) found."
+msgstr "扫描完成。找到 {count} 个 CHK 文件。"
+
+msgid "Choose an output directory before restoring."
+msgstr "恢复前请选择输出目录。"
+
+msgid "No pending files have a target extension to restore."
+msgstr "没有带目标扩展名的待恢复文件。"
+
+msgid "Confirm overwrite"
+msgstr "确认覆盖"
+
+msgid "Overwrite existing output files? Existing files may be replaced."
+msgstr "覆盖已存在的输出文件？现有文件可能被替换。"
+
+msgid "Overwrite restore cancelled."
+msgstr "覆盖恢复已取消。"
+
+msgid "Restoring files..."
+msgstr "正在恢复文件..."
+
+msgid "Restore cancelled. Source files were kept."
+msgstr "恢复已取消。源文件已保留。"
+
+msgid "Restore complete. {copied} copied, {skipped} skipped, {failed} failed."
+msgstr "恢复完成。复制 {copied} 个，跳过 {skipped} 个，失败 {failed} 个。"
+
+msgid "Restore report saved to {path}"
+msgstr "恢复报告已保存到 {path}"
+
+msgid "Restore completed, but the report could not be saved: {error}"
+msgstr "恢复已完成，但报告保存失败：{error}"
+
+msgid "No {description} is available yet."
+msgstr "暂无可用的{description}。"
+
+msgid "Could not open {description}: {path}"
+msgstr "无法打开{description}：{path}"
+
+msgid "No completed restore report is available yet."
+msgstr "暂无已完成的恢复报告。"
+
+msgid "Report exported to {path}"
+msgstr "报告已导出到 {path}"
+
+msgid "Could not export report: {error}"
+msgstr "无法导出报告：{error}"
+
+msgid "Cancellation requested. Finishing the current operation..."
+msgstr "已请求取消。正在完成当前操作..."
+
+msgid "Recognizer: {recognizer} | Confidence: {confidence}"
+msgstr "识别器：{recognizer} | 置信度：{confidence}"
+
+msgid "Restore error: {error}"
+msgstr "恢复错误：{error}"
+
+msgid "Pending target name set to {name}."
+msgstr "待恢复目标名称已设置为 {name}。"
+
+msgid "Select a file before assigning an extension."
+msgstr "分配扩展名之前请选择文件。"
+
+msgid "Use a file extension such as jpg or pdf."
+msgstr "请使用 jpg 或 pdf 之类的文件扩展名。"
+
+msgid "Select a file before changing its skip status."
+msgstr "更改跳过状态之前请选择文件。"
+
+msgid "File returned to the review list."
+msgstr "文件已返回检查列表。"
+
+msgid "File marked to skip during restore."
+msgstr "文件已标记为恢复时跳过。"
+
+msgid "No bytes available."
+msgstr "没有可用字节。"
+
+msgid "Select a file to inspect its first 256 bytes."
+msgstr "选择文件以查看前 256 个字节。"
+
+msgid "bytes"
+msgstr "字节"
+
+msgid "Scanning {name}"
+msgstr "正在扫描 {name}"
+
+msgid "Restoring {name}"
+msgstr "正在恢复 {name}"
+
+msgid "Action required"
+msgstr "需要操作"
+
+msgid "Unable to read file for type detection: {error}"
+msgstr "无法读取文件进行类型识别：{error}"
+
+msgid "filetype could not recognize this file"
+msgstr "filetype 无法识别此文件"
+
+msgid "Recognized as {mime_type} (.{extension}) by filetype"
+msgstr "filetype 识别为 {mime_type}（.{extension}）"
+
+msgid "Source is not a file: {path}"
+msgstr "源路径不是文件：{path}"
+
+msgid "Target is the same file as source: {path}"
+msgstr "目标文件与源文件相同：{path}"
+
+msgid "Source must be outside the output directory {output_dir}: {source}"
+msgstr "源文件必须位于输出目录之外 {output_dir}：{source}"
+
+msgid "Output directory must be independent from source directory: {path}"
+msgstr "输出目录必须独立于源目录：{path}"
+
+msgid "Target is a source for another item; refusing to overwrite: {path}"
+msgstr "目标是另一个项目的源文件，拒绝覆盖：{path}"
+
+msgid "Target must be within the output directory {output_dir}: {target}"
+msgstr "目标必须位于输出目录 {output_dir} 中：{target}"
+
+msgid "Target must have a valid file extension: {target}"
+msgstr "目标必须具有有效的文件扩展名：{target}"
+
+msgid "Unable to publish {target}"
+msgstr "无法发布 {target}"
+
+msgid "Only pending or unrecognized review rows can receive an extension."
+msgstr "只有待处理或未识别的检查行可以设置扩展名。"
+
+msgid "Windows release"
+msgstr "Windows 发布版"
+
+msgid "Build mode"
+msgstr "构建模式"
+
+msgid "Executable"
+msgstr "可执行文件"
+
+msgid "Application directory"
+msgstr "应用程序目录"
+
+msgid "Built at"
+msgstr "构建时间"
+
+msgid "Usage"
+msgstr "使用方法"
+
+msgid "Run {executable} to open the GUI. Select a source directory, review detected files, choose an output directory, and restore recognized files."
+msgstr "运行 {executable} 打开 GUI。选择源目录，检查已识别的文件，选择输出目录，然后恢复文件。"
+
+msgid "The source directory is preserved; reports and logs are written by the application according to the selected operation."
+msgstr "源目录会被保留；应用程序会根据所选操作写入报告和日志。"
+
+msgid "Archive"
+msgstr "压缩包"
+
+msgid "Archive result"
+msgstr "压缩包结果"
+
+msgid "not created"
+msgstr "未创建"
+
+msgid "not-run"
+msgstr "未运行"
+
+msgid "This release uses Nuitka standalone mode and includes the PySide6 Qt runtime."
+msgstr "此发布版使用 Nuitka standalone 模式，并包含 PySide6 Qt 运行时。"
+
+msgid "The generated directory must stay beside the executable."
+msgstr "生成的目录必须与可执行文件放在一起。"
+
+msgid "Changes"
+msgstr "变更"
+
+msgid "release notes language (default: system language)"
+msgstr "发布说明语言（默认：系统语言）"

@@ -45,6 +45,7 @@ def test_write_json_includes_recovery_metadata_and_item_errors(tmp_path: Path) -
     assert data["started_at"] == "2026-12-17T10:00:00"
     assert data["completed_at"] == "2026-12-17T10:01:00"
     assert data["duration_seconds"] == 60.0
+    assert data["locale"] == "en"
     assert data["counts"]["failed"] == 1
     assert data["items"][0]["error"] == "PermissionError at source.chk: access denied"
 
@@ -62,6 +63,19 @@ def test_write_text_is_readable_utf8_and_includes_item_error(tmp_path: Path) -> 
     assert "conflict_strategy: overwrite" in text
     assert "failed: 1" in text
     assert "PermissionError at source.chk: access denied" in text
+
+
+def test_write_text_uses_selected_report_language(tmp_path: Path) -> None:
+    from chkrestorer.i18n import set_language
+
+    try:
+        set_language("zh_CN")
+        text = ReportService().render_text(_report(tmp_path))
+        assert "恢复报告" in text
+        assert "源目录:" in text
+        assert "失败: 1" in text
+    finally:
+        set_language("en")
 
 
 def test_write_run_reports_creates_a_nonclobbering_json_and_text_bundle(

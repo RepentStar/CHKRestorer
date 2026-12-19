@@ -113,6 +113,7 @@ def test_gui_imports_and_constructs_offscreen(monkeypatch: pytest.MonkeyPatch) -
     assert hasattr(window, "open_output_button")
     assert hasattr(window, "open_report_button")
     assert hasattr(window, "export_report_button")
+    assert hasattr(window, "language_combo")
 
     window.close()
 
@@ -153,6 +154,33 @@ def test_gui_overwrite_requires_confirmation_before_starting_worker(
 
     assert window._restore_thread is None
     assert "cancel" in window.error_label.text().lower()
+    window.close()
+    del application
+
+
+def test_gui_language_switch_retranslates_controls_without_changing_filter_keys(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if find_spec("PySide6") is None:
+        pytest.skip("PySide6 is not installed")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+
+    from chkrestorer.gui.app import create_application
+    from chkrestorer.gui.main_window import MainWindow
+
+    application = create_application(["chkrestorer-test"])
+    window = MainWindow()
+    chinese_index = window.language_combo.findData("zh_CN")
+    assert chinese_index >= 0
+    window.language_combo.setCurrentIndex(chinese_index)
+
+    assert window.scan_button.text() == "扫描"
+    assert window.status_filter.itemData(1) == "recognized"
+    assert window.status_filter.itemText(1) != "Recognized"
+
+    english_index = window.language_combo.findData("en")
+    window.language_combo.setCurrentIndex(english_index)
+    assert window.scan_button.text() == "Scan"
     window.close()
     del application
 

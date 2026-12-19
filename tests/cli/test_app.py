@@ -46,6 +46,36 @@ def test_build_parser_exposes_explicit_overwrite_confirmation() -> None:
     assert args.confirm_overwrite is True
 
 
+def test_cli_localizes_help_and_scan_output_without_localizing_json_keys(
+    tmp_path: Path, capsys
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+
+    help_result = main(["--language", "zh_CN", "--help"])
+    help_text = capsys.readouterr().out
+    assert help_result == 0
+    assert "扫描源目录" in help_text
+
+    result = main(["--language", "zh_CN", "scan", str(source)])
+    scan_text = capsys.readouterr().out
+    assert result == 0
+    assert "已扫描:" in scan_text
+
+    json_result = main(["--language", "zh_CN", "scan", str(source), "--json"])
+    json_text = capsys.readouterr().out
+    payload = json.loads(json_text)
+    assert json_result == 0
+    assert set(payload) == {
+        "source_dir",
+        "count",
+        "recognized_count",
+        "unrecognized_count",
+        "candidates",
+    }
+    assert "source_dir" in json_text
+
+
 def test_scan_json_contains_detection_results_only_on_stdout(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:

@@ -32,6 +32,7 @@ build = [
     "ordered-set>=4.1",
     "zstandard>=0.23",
     "twine>=6.1",
+    "babel>=2.16",
 ]
 
 [tool.uv]
@@ -40,6 +41,9 @@ default-groups = ["dev"]
 [tool.setuptools.packages.find]
 where = ["src", "."]
 include = ["chkrestorer*", "build_tools*"]
+
+[tool.setuptools.package-data]
+chkrestorer = ["i18n/locales/*/LC_MESSAGES/*.mo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

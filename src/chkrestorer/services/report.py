@@ -4,37 +4,44 @@ import tempfile
 from pathlib import Path
 
 from chkrestorer.domain import FileStatus, RecoveryReport
+from chkrestorer.i18n import get_language
+from chkrestorer.i18n import gettext as _
 
 
 class ReportService:
     @staticmethod
     def render_json(report: RecoveryReport) -> str:
-        return json.dumps(report.to_dict(), ensure_ascii=False, indent=2) + "\n"
+        payload = report.to_dict()
+        payload["locale"] = get_language()
+        return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
     @staticmethod
     def render_text(report: RecoveryReport) -> str:
         lines = [
-            "Recovery report",
-            f"source_dir: {report.source_dir}",
-            f"output_dir: {report.output_dir}",
-            f"conflict_strategy: {report.conflict_strategy.value}",
-            f"started_at: {report.started_at.isoformat()}",
-            f"completed_at: {report.completed_at.isoformat() if report.completed_at else ''}",
-            f"duration_seconds: {report.duration_seconds:.6f}",
-            "counts:",
+            _("Recovery report"),
+            f"{_('source_dir')}: {report.source_dir}",
+            f"{_('output_dir')}: {report.output_dir}",
+            f"{_('conflict_strategy')}: {report.conflict_strategy.value}",
+            f"{_('started_at')}: {report.started_at.isoformat()}",
+            f"{_('completed_at')}: {report.completed_at.isoformat() if report.completed_at else ''}",
+            f"{_('duration_seconds')}: {report.duration_seconds:.6f}",
+            f"{_('counts')}:",
         ]
-        lines.extend(f"  {name}: {count}" for name, count in report.to_dict()["counts"].items())
-        lines.append("items:")
+        lines.extend(
+            f"  {_({'total': 'total', 'success': 'success', 'skipped': 'skipped', 'failed': 'failed', 'cancelled': 'cancelled', 'pending': 'pending'}[name])}: {count}"
+            for name, count in report.to_dict()["counts"].items()
+        )
+        lines.append(f"{_('items')}:")
         if not report.items:
-            lines.append("  (none)")
+            lines.append(f"  ({_('none')})")
         for item in report.items:
             lines.extend(
                 [
-                    f"  - source: {item.source_path}",
-                    f"    target: {item.target_path}",
-                    f"    conflict_strategy: {item.conflict_strategy.value}",
-                    f"    status: {item.status.value}",
-                    f"    error: {item.error or ''}",
+                    f"  - {_('source')}: {item.source_path}",
+                    f"    {_('target')}: {item.target_path}",
+                    f"    {_('conflict_strategy')}: {_({'skip': 'skip', 'rename': 'rename', 'overwrite': 'overwrite'}[item.conflict_strategy.value])}",
+                    f"    {_('status')}: {_({status.value: status.value for status in FileStatus}[item.status.value])}",
+                    f"    {_('error')}: {item.error or ''}",
                 ]
             )
         return "\n".join(lines) + "\n"
@@ -43,10 +50,10 @@ class ReportService:
     def render_summary(report: RecoveryReport) -> str:
         unrecognized = report.count(FileStatus.UNRECOGNIZED)
         lines = [
-            f"Restored: {report.success_count}/{report.total_count}",
-            f"Skipped: {report.skipped_count}",
-            f"Unrecognized: {unrecognized}",
-            f"Failed: {report.failed_count}",
+            f"{_('Restored')}: {report.success_count}/{report.total_count}",
+            f"{_('Skipped')}: {report.skipped_count}",
+            f"{_('Unrecognized')}: {unrecognized}",
+            f"{_('Failed')}: {report.failed_count}",
         ]
         return "\n".join(lines) + "\n"
 

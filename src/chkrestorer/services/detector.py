@@ -3,6 +3,7 @@ from collections.abc import Callable, Iterable
 import filetype
 
 from chkrestorer.domain import DetectionResult, FileCandidate
+from chkrestorer.i18n import gettext as _
 
 
 class Detector:
@@ -13,14 +14,14 @@ class Detector:
             return DetectionResult(
                 candidate=candidate,
                 recognizer="filetype",
-                explanation=f"Unable to read file for type detection: {error}",
+                explanation=_("Unable to read file for type detection: {error}").format(error=error),
             )
 
         if kind is None:
             return DetectionResult(
                 candidate=candidate,
                 recognizer="filetype",
-                explanation="filetype could not recognize this file",
+                explanation=_("filetype could not recognize this file"),
             )
 
         extension = kind.extension
@@ -31,7 +32,9 @@ class Detector:
             mime_type=mime_type,
             recognizer="filetype",
             confidence=1.0,
-            explanation=f"Recognized as {mime_type} (.{extension}) by filetype",
+            explanation=_("Recognized as {mime_type} (.{extension}) by filetype").format(
+                mime_type=mime_type, extension=extension
+            ),
         )
 
     def detect_many(

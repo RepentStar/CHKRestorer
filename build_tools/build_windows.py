@@ -20,6 +20,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from chkrestorer.i18n import SUPPORTED_LANGUAGES, set_language
+from chkrestorer.i18n import gettext as _
+
 APPLICATION_NAME = "CHKRestorer"
 EXECUTABLE_NAME = "CHKRestorer.exe"
 APP_DIRECTORY_NAME = "CHKRestorer.dist"
@@ -84,6 +87,7 @@ def build_command(root: Path, output_dir: Path, version: str) -> list[str]:
         "--enable-plugin=pyside6",
         "--include-qt-plugins=platforms,styles",
         "--include-package=chkrestorer",
+        "--include-package-data=chkrestorer",
         "--include-package=PySide6",
         "--include-package=shiboken6",
         "--include-package-data=PySide6",
@@ -127,27 +131,25 @@ def _validate_output_dir(root: Path, output_dir: Path) -> None:
 
 
 def _instructions(metadata: dict[str, Any]) -> str:
-    return f"""{APPLICATION_NAME} {metadata['version']} Windows release
+    return f"""{APPLICATION_NAME} {metadata['version']} {_('Windows release')}
 
-Build mode: {metadata['build_mode']}
-Executable: {metadata['executable']}
-Application directory: {metadata['application_directory']}
-Built at: {metadata['built_at']}
+{_('Build mode')}: {metadata['build_mode']}
+{_('Executable')}: {metadata['executable']}
+{_('Application directory')}: {metadata['application_directory']}
+{_('Built at')}: {metadata['built_at']}
 
-Usage
+{_('Usage')}
 -----
-Run {metadata['executable']} to open the GUI. Select a source directory,
-review detected files, choose an output directory, and restore recognized
-files. The source directory is preserved; reports and logs are written by the
-application according to the selected operation.
+{_('Run {executable} to open the GUI. Select a source directory, review detected files, choose an output directory, and restore recognized files.').format(executable=metadata['executable'])}
+{_('The source directory is preserved; reports and logs are written by the application according to the selected operation.')}
 
-Archive: {metadata.get('archive_path', 'not created')}
-Archive result: {metadata.get('archive_result', 'not-run')}
+{_('Archive')}: {metadata.get('archive_path', _('not created'))}
+{_('Archive result')}: {metadata.get('archive_result', _('not-run'))}
 
-This release uses Nuitka standalone mode and includes the PySide6 Qt runtime.
-The generated directory must stay beside the executable.
+{_('This release uses Nuitka standalone mode and includes the PySide6 Qt runtime.')}
+{_('The generated directory must stay beside the executable.')}
 
-Changes
+{_('Changes')}
 -------
 {metadata['changes']}
 """
@@ -199,6 +201,12 @@ def create_release_archive(output_dir: Path, archive_path: Path) -> Path:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--language",
+        choices=SUPPORTED_LANGUAGES,
+        default=None,
+        help=_("release notes language (default: system language)"),
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="validate and print the Nuitka command without building",
@@ -213,7 +221,10 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    raw_arguments = list(argv) if argv is not None else sys.argv[1:]
+    set_language(_language_argument(raw_arguments))
     arguments = _parser().parse_args(argv)
+    set_language(arguments.language)
     root = Path(__file__).resolve().parents[1]
     output_dir = arguments.output_dir
     if not output_dir.is_absolute():
@@ -348,6 +359,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         print(f"Build failed with exit code {result.returncode}.", file=sys.stderr)
     return result.returncode
+
+
+def _language_argument(arguments: Sequence[str]) -> str | None:
+    for index, argument in enumerate(arguments):
+        if argument == "--language" and index + 1 < len(arguments):
+            return arguments[index + 1]
+        if argument.startswith("--language="):
+            return argument.partition("=")[2]
+    return None
 
 
 if __name__ == "__main__":

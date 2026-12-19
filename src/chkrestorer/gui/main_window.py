@@ -16,6 +16,12 @@ from chkrestorer.domain import (
     RecoveryReport,
     ScanRequest,
 )
+from chkrestorer.i18n import (
+    SUPPORTED_LANGUAGES,
+    get_language,
+    set_language,
+)
+from chkrestorer.i18n import gettext as _
 from chkrestorer.services import Detector, ReportService, Restorer, Scanner
 
 from .widgets.hex_preview import HexPreview
@@ -61,7 +67,7 @@ def _type_distribution(rows: Iterable[object]) -> dict[str, int]:
 
 
 try:
-    from PySide6.QtCore import QStandardPaths, Qt, QThread, QUrl
+    from PySide6.QtCore import QSettings, QStandardPaths, Qt, QThread, QUrl
     from PySide6.QtGui import QCloseEvent, QColor, QDesktopServices, QPalette
     from PySide6.QtWidgets import (
         QComboBox,
@@ -137,6 +143,8 @@ else:
             self._cancel_requested = False
             self._task_error = False
             self._dark_theme = False
+            saved_language = QSettings("CHKRestorer", "CHKRestorer").value("language")
+            set_language(saved_language if isinstance(saved_language, str) else None)
             self._output_user_set = False
             self._last_report: RecoveryReport | None = None
             self._report_json_path: Path | None = None
@@ -163,9 +171,9 @@ else:
                     worker.cancel()
                 thread.requestInterruption()
                 thread.quit()
-                self._set_status(f"Waiting for {label} to finish before closing...")
+                self._set_status(_("Waiting for {label} to finish before closing...").format(label=label))
                 if not thread.wait(5000):
-                    self._set_error(f"The {label} operation is still running. Try closing again.")
+                    self._set_error(_("The {label} operation is still running. Try closing again.").format(label=label))
                     self._update_controls()
                     event.ignore()
                     return
@@ -184,17 +192,28 @@ else:
             heading = QHBoxLayout()
             title = QLabel("CHKRestorer")
             title.setObjectName("title")
-            subtitle = QLabel("Review CHK files before copying restored names")
-            subtitle.setObjectName("subtitle")
+            self.subtitle = QLabel("Review CHK files before copying restored names")
+            self.subtitle.setObjectName("subtitle")
             self.theme_button = QPushButton("Dark theme")
             self.theme_button.setToolTip("Switch between light and dark themes")
             self.theme_button.clicked.connect(self._toggle_theme)
+            self.language_combo = QComboBox()
+            self.language_combo.setAccessibleName("Language")
+            language_labels = {"en": "English", "zh_CN": "简体中文"}
+            for language in SUPPORTED_LANGUAGES:
+                self.language_combo.addItem(language_labels[language], language)
+            self.language_combo.setCurrentIndex(
+                max(0, self.language_combo.findData(get_language()))
+            )
+            self.language_combo.currentIndexChanged.connect(self._change_language)
             heading.addWidget(title)
-            heading.addWidget(subtitle, 1)
+            heading.addWidget(self.subtitle, 1)
             heading.addWidget(self.theme_button)
+            heading.addWidget(self.language_combo)
             root.addLayout(heading)
 
-            locations = QGroupBox("Locations")
+            locations = QGroupBox()
+            self.locations_group = locations
             locations.setObjectName("locationsGroup")
             location_grid = QGridLayout(locations)
             location_grid.setContentsMargins(14, 18, 14, 14)
@@ -216,10 +235,12 @@ else:
             self.output_button = QPushButton("Choose output")
             self.output_button.setMinimumHeight(36)
             self.output_button.clicked.connect(self._choose_output)
-            location_grid.addWidget(QLabel("Source"), 0, 0)
+            self.source_label = QLabel()
+            location_grid.addWidget(self.source_label, 0, 0)
             location_grid.addWidget(self.source_edit, 0, 1)
             location_grid.addWidget(self.source_button, 0, 2)
-            location_grid.addWidget(QLabel("Output"), 1, 0)
+            self.output_label = QLabel()
+            location_grid.addWidget(self.output_label, 1, 0)
             location_grid.addWidget(self.output_edit, 1, 1)
             location_grid.addWidget(self.output_button, 1, 2)
             self.scan_button = QPushButton("Scan")
@@ -248,14 +269,15 @@ else:
             ):
                 stats.addWidget(widget, 1)
             root.addLayout(stats)
-            self.type_distribution_label = QLabel("Types: none")
+            self.type_distribution_label = QLabel()
             self.type_distribution_label.setObjectName("typeDistribution")
             self.type_distribution_label.setAccessibleName("Detected type distribution")
             root.addWidget(self.type_distribution_label)
 
             filters = QHBoxLayout()
             filters.setSpacing(10)
-            filters.addWidget(QLabel("Filter"))
+            self.filter_label = QLabel()
+            filters.addWidget(self.filter_label)
             self.filter_edit = QLineEdit()
             self.filter_edit.setMinimumHeight(36)
             self.filter_edit.setPlaceholderText("Filter by file name or path")
@@ -264,7 +286,14 @@ else:
             self.status_filter = QComboBox()
             self.status_filter.setMinimumHeight(36)
             self.status_filter.setAccessibleName("Status filter")
-            self.status_filter.addItems(["All statuses", "Recognized", "Unrecognized", "Skipped", "Processed"])
+            for label, key in (
+                ("All statuses", "all"),
+                ("Recognized", "recognized"),
+                ("Unrecognized", "unrecognized"),
+                ("Skipped", "skipped"),
+                ("Processed", "processed"),
+            ):
+                self.status_filter.addItem(label, key)
             self.status_filter.currentTextChanged.connect(self._apply_filter)
             self.type_filter = QComboBox()
             self.type_filter.setMinimumHeight(36)
@@ -296,7 +325,8 @@ else:
             header.setSectionResizeMode(4, header.ResizeMode.ResizeToContents)
             header.setSectionResizeMode(5, header.ResizeMode.Stretch)
 
-            detail = QGroupBox("Selected file")
+            detail = QGroupBox()
+            self.detail_group = detail
             detail.setObjectName("detailGroup")
             detail.setMinimumHeight(390)
             detail.setSizePolicy(
@@ -305,10 +335,10 @@ else:
             detail_layout = QVBoxLayout(detail)
             detail_layout.setContentsMargins(14, 18, 14, 14)
             detail_layout.setSpacing(8)
-            self.selected_label = QLabel("No file selected")
+            self.selected_label = QLabel()
             self.selected_label.setObjectName("selectedFile")
             self.selected_label.setWordWrap(True)
-            self.explanation_label = QLabel("Select a row to see detection details.")
+            self.explanation_label = QLabel()
             self.explanation_label.setObjectName("detailText")
             self.explanation_label.setWordWrap(True)
             self.restore_error_label = QLabel("")
@@ -325,7 +355,8 @@ else:
             self.skip_button.setMinimumHeight(36)
             self.skip_button.clicked.connect(self._toggle_skip)
             extension_row = QHBoxLayout()
-            extension_row.addWidget(QLabel("Target extension"))
+            self.extension_label = QLabel()
+            extension_row.addWidget(self.extension_label)
             extension_row.addWidget(self.extension_edit, 1)
             extension_row.addWidget(self.apply_extension_button)
             extension_row.addWidget(self.skip_button)
@@ -361,7 +392,8 @@ else:
             root.addWidget(splitter, 1)
 
             actions = QHBoxLayout()
-            actions.addWidget(QLabel("Conflict"))
+            self.conflict_label = QLabel()
+            actions.addWidget(self.conflict_label)
             self.conflict_combo = QComboBox()
             self.conflict_combo.setMinimumHeight(36)
             self.conflict_combo.setAccessibleName("Conflict strategy")
@@ -399,7 +431,8 @@ else:
             self.export_report_button = QPushButton("Export report")
             self.export_report_button.setMinimumHeight(34)
             self.export_report_button.clicked.connect(self._export_report)
-            report_actions.addWidget(QLabel("Completed run"))
+            self.completed_label = QLabel()
+            report_actions.addWidget(self.completed_label)
             report_actions.addWidget(self.open_output_button)
             report_actions.addWidget(self.open_report_button)
             report_actions.addWidget(self.open_log_button)
@@ -407,7 +440,7 @@ else:
             report_actions.addStretch(1)
             root.addLayout(report_actions)
 
-            self.status_label = QLabel("Choose a source directory, then scan.")
+            self.status_label = QLabel()
             self.status_label.setObjectName("status")
             self.status_label.setMinimumHeight(24)
             self.error_label = QLabel("")
@@ -429,6 +462,91 @@ else:
             scroll_area.setWidget(central)
             self.scroll_area = scroll_area
             self.setCentralWidget(scroll_area)
+            self._retranslate_ui()
+
+        def _change_language(self, _index: int) -> None:
+            language = self.language_combo.currentData()
+            if not isinstance(language, str):
+                return
+            set_language(language)
+            QSettings("CHKRestorer", "CHKRestorer").setValue("language", language)
+            self._retranslate_ui()
+            self._refresh_table()
+            self._update_controls()
+
+        def _retranslate_ui(self) -> None:
+            self.setWindowTitle(_("CHKRestorer"))
+            self.theme_button.setText(_("Light theme") if self._dark_theme else _("Dark theme"))
+            self.theme_button.setToolTip(_("Switch between light and dark themes"))
+            self.source_label.setText(_("Source"))
+            self.output_label.setText(_("Output"))
+            self.subtitle.setText(_("Review CHK files before copying restored names"))
+            self.source_button.setText(_("Choose source"))
+            self.output_button.setText(_("Choose output"))
+            self.scan_button.setText(_("Scan"))
+            self.restore_button.setText(_("Start restore"))
+            self.cancel_button.setText(_("Cancel"))
+            self.locations_group.setTitle(_("Locations"))
+            for widget, label in (
+                (self.total_stat, "Total"),
+                (self.total_size_stat, "Total size"),
+                (self.pending_size_stat, "Pending size"),
+                (self.recognized_stat, "Recognized"),
+                (self.unrecognized_stat, "Unrecognized"),
+                (self.processed_stat, "Processed"),
+            ):
+                widget.name_label.setText(_(label))  # type: ignore[attr-defined]
+            self.filter_label.setText(_("Filter"))
+            self.filter_edit.setPlaceholderText(_("Filter by file name or path"))
+            self.status_filter.setItemText(0, _("All statuses"))
+            self.status_filter.setItemText(1, _("Recognized"))
+            self.status_filter.setItemText(2, _("Unrecognized"))
+            self.status_filter.setItemText(3, _("Skipped"))
+            self.status_filter.setItemText(4, _("Processed"))
+            current_type = self.type_filter.currentData()
+            self.type_filter.setItemText(0, _("All types"))
+            for index in range(1, self.type_filter.count()):
+                extension = self.type_filter.itemData(index)
+                self.type_filter.setItemText(
+                    index,
+                    _("Unknown") if extension == UNKNOWN_TYPE else f".{extension}",
+                )
+            if current_type is not None:
+                self.type_filter.setCurrentIndex(self.type_filter.findData(current_type))
+            self.table.setHorizontalHeaderLabels(
+                [_(label) for label in ("File", "Type", "Size", "Status", "Target name", "Error")]
+            )
+            self.detail_group.setTitle(_("Selected file"))
+            self.hex_preview.retranslate_ui()
+            self.extension_label.setText(_("Target extension"))
+            self.extension_edit.setPlaceholderText(_("jpg, pdf, or another target extension"))
+            self.apply_extension_button.setText(_("Apply extension"))
+            self.skip_button.setText(_("Unskip file") if self._selected_row() and self._selected_row().status is FileStatus.SKIPPED else _("Skip file"))
+            self.conflict_label.setText(_("Conflict"))
+            self.conflict_combo.setItemText(0, _("Skip existing files"))
+            self.conflict_combo.setItemText(1, _("Rename existing files"))
+            self.conflict_combo.setItemText(2, _("Overwrite existing files"))
+            self.completed_label.setText(_("Completed run"))
+            self.open_output_button.setText(_("Open output directory"))
+            self.open_report_button.setText(_("Open report"))
+            self.open_log_button.setText(_("Open log"))
+            self.export_report_button.setText(_("Export report"))
+            if not self.rows:
+                self.status_label.setText(_("Choose a source directory, then scan."))
+                self.type_distribution_label.setText(f"{_('Types')}: {_('none')}")
+            if not self.error_label.text():
+                self.progress.setFormat(_("Ready"))
+
+        @staticmethod
+        def _status_label(status: FileStatus) -> str:
+            return _({
+                FileStatus.PENDING: "Pending",
+                FileStatus.UNRECOGNIZED: "Unrecognized",
+                FileStatus.SUCCESS: "Success",
+                FileStatus.SKIPPED: "Skipped",
+                FileStatus.FAILED: "Failed",
+                FileStatus.CANCELLED: "Cancelled",
+            }[status])
 
         @staticmethod
         def _stat_widget(label: str) -> QWidget:
@@ -444,6 +562,7 @@ else:
             layout.addWidget(value)
             layout.addWidget(name)
             widget.value_label = value  # type: ignore[attr-defined]
+            widget.name_label = name  # type: ignore[attr-defined]
             return widget
 
         def _source_changed(self, value: str) -> None:
@@ -468,7 +587,7 @@ else:
         def _start_scan(self) -> None:
             source_text = self.source_edit.text().strip()
             if not source_text:
-                self._set_error("Choose a source directory before scanning.")
+                self._set_error(_("Choose a source directory before scanning."))
                 return
             request = ScanRequest(
                 source_dir=Path(source_text),
@@ -481,7 +600,7 @@ else:
             self._cancel_requested = False
             self._clear_detail()
             self.table.setRowCount(0)
-            self._set_busy(True, "Scanning source directory...")
+            self._set_busy(True, _("Scanning source directory..."))
             worker = ScanWorker(request, scanner=self.scanner, detector=self.detector)
             thread = QThread(self)
             worker.moveToThread(thread)
@@ -500,7 +619,7 @@ else:
             thread.start()
 
         def _scan_progress(self, current: int, total: int, path: str) -> None:
-            self._update_progress(current, total, f"Scanning {Path(path).name}")
+            self._update_progress(current, total, _("Scanning {name}").format(name=Path(path).name))
 
         def _scan_item(self, result: DetectionResult) -> None:
             self.rows.append(
@@ -514,16 +633,16 @@ else:
             self._refresh_table()
             if not self._task_error:
                 if self._cancel_requested:
-                    self._set_status(f"Scan cancelled. {len(self.rows)} file(s) are ready for review.")
+                    self._set_status(_("Scan cancelled. {count} file(s) are ready for review.").format(count=len(self.rows)))
                 else:
-                    self._set_status(f"Scan complete. {len(self.rows)} CHK file(s) found.")
+                    self._set_status(_("Scan complete. {count} CHK file(s) found.").format(count=len(self.rows)))
             self._set_busy(False)
             self._update_controls()
 
         def _start_restore(self) -> None:
             output_text = self.output_edit.text().strip()
             if not output_text:
-                self._set_error("Choose an output directory before restoring.")
+                self._set_error(_("Choose an output directory before restoring."))
                 return
             items: list[RecoveryItem] = []
             output_dir = Path(output_text)
@@ -539,23 +658,23 @@ else:
                     )
                 )
             if not any(item.status is FileStatus.PENDING for item in items):
-                self._set_error("No pending files have a target extension to restore.")
+                self._set_error(_("No pending files have a target extension to restore."))
                 return
             conflict = ConflictStrategy(self.conflict_combo.currentData())
             if conflict is ConflictStrategy.OVERWRITE:
                 answer = QMessageBox.question(
                     self,
-                    "Confirm overwrite",
-                    "Overwrite existing output files? Existing files may be replaced.",
+                    _("Confirm overwrite"),
+                    _("Overwrite existing output files? Existing files may be replaced."),
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.No,
                 )
                 if answer != QMessageBox.StandardButton.Yes:
-                    self._set_error("Overwrite restore cancelled.")
+                    self._set_error(_("Overwrite restore cancelled."))
                     return
             self._task_error = False
             self._cancel_requested = False
-            self._set_busy(True, "Restoring files...")
+            self._set_busy(True, _("Restoring files..."))
             worker = RestoreWorker(
                 items,
                 output_dir,
@@ -580,7 +699,7 @@ else:
             thread.start()
 
         def _restore_progress(self, current: int, total: int, path: str) -> None:
-            self._update_progress(current, total, f"Restoring {Path(path).name}")
+            self._update_progress(current, total, _("Restoring {name}").format(name=Path(path).name))
 
         def _restore_item(self, item: RecoveryItem) -> None:
             for row in self.rows:
@@ -597,11 +716,14 @@ else:
                     self._restore_item(item)
                 if not self._task_error:
                     if self._cancel_requested:
-                        self._set_status("Restore cancelled. Source files were kept.")
+                        self._set_status(_("Restore cancelled. Source files were kept."))
                     else:
                         self._set_status(
-                            f"Restore complete. {report.success_count} copied, "
-                            f"{report.skipped_count} skipped, {report.failed_count} failed."
+                            _("Restore complete. {copied} copied, {skipped} skipped, {failed} failed.").format(
+                                copied=report.success_count,
+                                skipped=report.skipped_count,
+                                failed=report.failed_count,
+                            )
                         )
                 self._save_restore_reports(report)
             self._set_busy(False)
@@ -621,22 +743,23 @@ else:
                     )
                 )
                 self._set_status(
-                    f"Restore report saved to {self._report_text_path}"
+                    _("Restore report saved to {path}").format(path=self._report_text_path)
                 )
             except (OSError, ValueError) as error:
                 self._report_json_path = None
                 self._report_text_path = None
                 self._set_error(
-                    "Restore completed, but the report could not be saved: "
-                    f"{type(error).__name__}: {error}"
+                    _("Restore completed, but the report could not be saved: {error}").format(
+                        error=f"{type(error).__name__}: {error}"
+                    )
                 )
 
         def _open_location(self, path: Path | None, description: str) -> None:
             if path is None:
-                self._set_error(f"No {description} is available yet.")
+                self._set_error(_("No {description} is available yet.").format(description=description))
                 return
             if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-                self._set_error(f"Could not open {description}: {path}")
+                self._set_error(_("Could not open {description}: {path}").format(description=description, path=path))
 
         def _open_output_directory(self) -> None:
             output = self.output_edit.text().strip()
@@ -650,9 +773,9 @@ else:
 
         def _export_report(self) -> None:
             if self._last_report is None:
-                self._set_error("No completed restore report is available yet.")
+                self._set_error(_("No completed restore report is available yet."))
                 return
-            selected, _ = QFileDialog.getSaveFileName(
+            selected, _selected_filter = QFileDialog.getSaveFileName(
                 self, "Export restore report", "restore-report.txt", "Text files (*.txt)"
             )
             if not selected:
@@ -661,9 +784,9 @@ else:
                 destination = self.report_service.write_text(
                     self._last_report, Path(selected)
                 )
-                self._set_status(f"Report exported to {destination}")
+                self._set_status(_("Report exported to {path}").format(path=destination))
             except (OSError, ValueError) as error:
-                self._set_error(f"Could not export report: {type(error).__name__}: {error}")
+                self._set_error(_("Could not export report: {error}").format(error=f"{type(error).__name__}: {error}"))
 
         def _worker_error(self, message: str) -> None:
             self._task_error = True
@@ -680,7 +803,7 @@ else:
                 self._restore_worker.cancel()
             if self._preview_worker is not None:
                 self._preview_worker.cancel()
-            self._set_status("Cancellation requested. Finishing the current operation...")
+            self._set_status(_("Cancellation requested. Finishing the current operation..."))
 
         def _scan_thread_finished(self) -> None:
             self._scan_worker = None
@@ -699,18 +822,20 @@ else:
                 return
             row = self.rows[selected[0].row()]
             self.selected_label.setText(
-                f"{row.source_path}\n{row.result.candidate.size_bytes:,} bytes"
+                    f"{row.source_path}\n{row.result.candidate.size_bytes:,} {_('bytes')}"
             )
             self.explanation_label.setText(
                 f"{row.result.explanation}\n"
-                f"Recognizer: {row.result.recognizer or 'none'} | "
-                f"Confidence: {row.result.confidence:.0%}"
+                + _("Recognizer: {recognizer} | Confidence: {confidence}").format(
+                    recognizer=row.result.recognizer or _("none"),
+                    confidence=f"{row.result.confidence:.0%}",
+                )
             )
             self.restore_error_label.setText(
-                f"Restore error: {row.error}" if row.error else ""
+                _("Restore error: {error}").format(error=row.error) if row.error else ""
             )
             self.extension_edit.setText(row.extension or "")
-            self.skip_button.setText("Unskip file" if row.status is FileStatus.SKIPPED else "Skip file")
+            self.skip_button.setText(_("Unskip file") if row.status is FileStatus.SKIPPED else _("Skip file"))
             self._start_preview(row.source_path)
             self._update_controls()
 
@@ -756,44 +881,44 @@ else:
                 self._start_preview(selected_path)
 
         def _clear_detail(self) -> None:
-            self.selected_label.setText("No file selected")
-            self.explanation_label.setText("Select a row to see detection details.")
+            self.selected_label.setText(_("No file selected"))
+            self.explanation_label.setText(_("Select a row to see detection details."))
             self.restore_error_label.clear()
             self.extension_edit.clear()
-            self.skip_button.setText("Skip file")
+            self.skip_button.setText(_("Skip file"))
             self.hex_preview.clear_preview()
 
         def _apply_extension(self) -> None:
             row = self._selected_row()
             if row is None:
-                self._set_error("Select a file before assigning an extension.")
+                self._set_error(_("Select a file before assigning an extension."))
                 return
             extension = self.extension_edit.text().strip().lstrip(".").lower()
             if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", extension) is None:
-                self._set_error("Use a file extension such as jpg or pdf.")
+                self._set_error(_("Use a file extension such as jpg or pdf."))
                 return
             next_status, error = _manual_extension_update(row.status, extension)
             if error is not None:
-                self._set_error(error)
+                self._set_error(_(error))
                 return
             row.extension = extension
             row.status = next_status
             row.error = None
-            self._set_status(f"Pending target name set to {row.target_name}.")
+            self._set_status(_("Pending target name set to {name}.").format(name=row.target_name))
             self._refresh_table()
             self._update_controls()
 
         def _toggle_skip(self) -> None:
             row = self._selected_row()
             if row is None:
-                self._set_error("Select a file before changing its skip status.")
+                self._set_error(_("Select a file before changing its skip status."))
                 return
             if row.status is FileStatus.SKIPPED:
                 row.status = FileStatus.PENDING if row.extension else FileStatus.UNRECOGNIZED
-                self._set_status("File returned to the review list.")
+                self._set_status(_("File returned to the review list."))
             else:
                 row.status = FileStatus.SKIPPED
-                self._set_status("File marked to skip during restore.")
+                self._set_status(_("File marked to skip during restore."))
             self._refresh_table()
             self._update_controls()
 
@@ -810,9 +935,9 @@ else:
             for index, row in enumerate(self.rows):
                 values = [
                     row.source_path.name,
-                    f".{row.extension}" if row.extension else "Unknown",
-                    f"{row.result.candidate.size_bytes:,} bytes",
-                    row.status.value.title(),
+                    f".{row.extension}" if row.extension else _("Unknown"),
+                    f"{row.result.candidate.size_bytes:,} {_('bytes')}",
+                    self._status_label(row.status),
                     row.target_name if row.extension else "Manual extension required",
                     row.error or "",
                 ]
@@ -827,12 +952,14 @@ else:
             self._update_stats()
             selected = self._selected_row()
             self.restore_error_label.setText(
-                f"Restore error: {selected.error}" if selected and selected.error else ""
+                    _("Restore error: {error}").format(error=selected.error)
+                    if selected and selected.error
+                    else ""
             )
 
         def _apply_filter(self, _value: str = "") -> None:
             text = self.filter_edit.text().casefold().strip()
-            status = self.status_filter.currentText()
+            status = self.status_filter.currentData()
             selected_type = self.type_filter.currentData()
             for index, row in enumerate(self.rows):
                 matches_text = not text or text in str(row.source_path).casefold()
@@ -840,11 +967,11 @@ else:
                     row.result.extension or UNKNOWN_TYPE
                 ) == selected_type
                 matches_status = {
-                    "All statuses": True,
-                    "Recognized": row.extension is not None and row.status is not FileStatus.UNRECOGNIZED,
-                    "Unrecognized": row.status is FileStatus.UNRECOGNIZED,
-                    "Skipped": row.status is FileStatus.SKIPPED,
-                    "Processed": row.status in {FileStatus.SUCCESS, FileStatus.FAILED, FileStatus.CANCELLED},
+                    "all": True,
+                    "recognized": row.extension is not None and row.status is not FileStatus.UNRECOGNIZED,
+                    "unrecognized": row.status is FileStatus.UNRECOGNIZED,
+                    "skipped": row.status is FileStatus.SKIPPED,
+                    "processed": row.status in {FileStatus.SUCCESS, FileStatus.FAILED, FileStatus.CANCELLED},
                 }[status]
                 self.table.setRowHidden(index, not (matches_text and matches_status and matches_type))
 
@@ -858,20 +985,20 @@ else:
             total_bytes, pending_bytes = _size_statistics(self.rows)
             distribution = _type_distribution(self.rows)
             self.type_distribution_label.setText(
-                "Types: "
+                f"{_('Types')}: "
                 + (", ".join(f"{name}: {count}" for name, count in distribution.items())
-                   if distribution else "none")
+                   if distribution else _("none"))
             )
-            current_type = self.type_filter.currentText()
+            current_type = self.type_filter.currentData()
             self.type_filter.blockSignals(True)
             self.type_filter.clear()
-            self.type_filter.addItem("All types", None)
+            self.type_filter.addItem(_("All types"), None)
             for extension in distribution:
                 if extension != UNKNOWN_TYPE:
                     self.type_filter.addItem(f".{extension}", extension)
                 else:
-                    self.type_filter.addItem(extension, UNKNOWN_TYPE)
-            selected_index = self.type_filter.findText(current_type)
+                    self.type_filter.addItem(_(extension), UNKNOWN_TYPE)
+            selected_index = self.type_filter.findData(current_type)
             self.type_filter.setCurrentIndex(max(0, selected_index))
             self.type_filter.blockSignals(False)
             self.total_stat.value_label.setText(str(len(self.rows)))  # type: ignore[attr-defined]
@@ -907,7 +1034,7 @@ else:
             if not busy:
                 self.progress.setRange(0, 1)
                 self.progress.setValue(0)
-                self.progress.setFormat("Ready")
+                self.progress.setFormat(_("Ready"))
 
         def _has_pending_restore(self) -> bool:
             return bool(self.rows) and bool(self.output_edit.text().strip()) and any(
@@ -936,12 +1063,12 @@ else:
             self.error_label.clear()
 
         def _set_error(self, message: str) -> None:
-            self.status_label.setText("Action required")
+            self.status_label.setText(_("Action required"))
             self.error_label.setText(message)
 
         def _toggle_theme(self) -> None:
             self._dark_theme = not self._dark_theme
-            self.theme_button.setText("Light theme" if self._dark_theme else "Dark theme")
+            self.theme_button.setText(_("Light theme") if self._dark_theme else _("Dark theme"))
             self._apply_theme()
 
         def _apply_theme(self) -> None:

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from chkrestorer.i18n import gettext as _
+
 MAX_PREVIEW_BYTES = 256
 
 
@@ -24,7 +26,7 @@ def format_hex(data: bytes) -> str:
         hex_part = f"{hex_part:<47}"
         text_part = "".join(chr(value) if 32 <= value < 127 else "." for value in chunk)
         lines.append(f"{offset:08X}  {hex_part}  {text_part}")
-    return "\n".join(lines) if lines else "No bytes available."
+    return "\n".join(lines) if lines else _("No bytes available.")
 
 
 try:
@@ -44,7 +46,7 @@ else:
 
         def __init__(self, parent: QWidget | None = None) -> None:
             super().__init__(parent)
-            self.path_label = QLabel("No file selected")
+            self.path_label = QLabel(_("No file selected"))
             self.path_label.setObjectName("previewPath")
             self.editor = QPlainTextEdit()
             self.editor.setObjectName("hexEditor")
@@ -56,7 +58,7 @@ else:
             self.editor.setVerticalScrollBarPolicy(
                 Qt.ScrollBarPolicy.ScrollBarAsNeeded
             )
-            self.editor.setPlaceholderText("Select a file to inspect its first 256 bytes.")
+            self.editor.setPlaceholderText(_("Select a file to inspect its first 256 bytes."))
             self.editor.setMinimumHeight(128)
             layout = QVBoxLayout(self)
             layout.setContentsMargins(0, 0, 0, 0)
@@ -64,9 +66,15 @@ else:
             layout.addWidget(self.editor)
 
         def set_data(self, data: bytes, path: Path | None = None) -> None:
-            self.path_label.setText(str(path) if path is not None else "No file selected")
+            self.path_label.setText(str(path) if path is not None else _("No file selected"))
             self.editor.setPlainText(format_hex(data))
 
         def clear_preview(self) -> None:
-            self.path_label.setText("No file selected")
+            self.path_label.setText(_("No file selected"))
             self.editor.clear()
+
+        def retranslate_ui(self) -> None:
+            """Refresh user-facing empty-state text after a language change."""
+            if not self.editor.toPlainText():
+                self.path_label.setText(_("No file selected"))
+            self.editor.setPlaceholderText(_("Select a file to inspect its first 256 bytes."))

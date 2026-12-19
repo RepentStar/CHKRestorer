@@ -12,13 +12,21 @@ from chkrestorer.domain import (
     RecoveryReport,
     ScanRequest,
 )
+from chkrestorer.i18n import SUPPORTED_LANGUAGES, set_language
+from chkrestorer.i18n import gettext as _
 from chkrestorer.services import Detector, ReportService, Restorer, Scanner
 
 VERSION = "0.1.0"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="chkrestorer")
+    parser = argparse.ArgumentParser(prog="chkrestorer", description=_("CHK file recovery utility"))
+    parser.add_argument(
+        "--language",
+        choices=SUPPORTED_LANGUAGES,
+        default=None,
+        help=_("interface language (default: system language)"),
+    )
     parser.add_argument(
         "--version",
         action="version",
@@ -26,24 +34,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
-    scan = commands.add_parser("scan", help="scan a source directory")
-    scan.add_argument("source", help="source directory")
+    scan = commands.add_parser("scan", help=_("scan a source directory"))
+    scan.add_argument("source", help=_("source directory"))
     scan.add_argument("--json", action="store_true", dest="json_output")
 
-    restore = commands.add_parser("restore", help="restore recognized files")
-    restore.add_argument("source", help="source directory")
-    restore.add_argument("--output", required=True, help="output directory")
+    restore = commands.add_parser("restore", help=_("restore recognized files"))
+    restore.add_argument("source", help=_("source directory"))
+    restore.add_argument("--output", required=True, help=_("output directory"))
     restore.add_argument(
         "--conflict",
         choices=tuple(strategy.value for strategy in ConflictStrategy),
         default=ConflictStrategy.SKIP.value,
-        help="how to handle an existing target (default: skip)",
+        help=_("how to handle an existing target (default: skip)"),
     )
     restore.add_argument(
         "--yes",
         dest="confirm_overwrite",
         action="store_true",
-        help="confirm overwrite of existing targets (required with --conflict overwrite)",
+        help=_("confirm overwrite of existing targets (required with --conflict overwrite)"),
     )
     restore.add_argument("--json", action="store_true", dest="json_output")
 
@@ -51,18 +59,24 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    raw_arguments = list(argv) if argv is not None else sys.argv[1:]
+    requested_language = _language_argument(raw_arguments)
+    set_language(requested_language)
     parser = build_parser()
     try:
         arguments = parser.parse_args(argv)
     except SystemExit as error:
         return int(error.code or 0)
 
+    if arguments.language:
+        set_language(arguments.language)
+
     try:
         if arguments.command == "scan":
             return _scan(arguments)
         if arguments.command == "restore":
             return _restore(arguments)
-        parser.error(f"unsupported command: {arguments.command}")
+        parser.error(_("unsupported command: {command}").format(command=arguments.command))
     except Exception as error:  # noqa: BLE001 - CLI must report operational failures
         _write_error(error)
         return 1
@@ -86,10 +100,10 @@ def _scan(arguments: argparse.Namespace) -> int:
     if arguments.json_output:
         _write_json(payload)
     else:
-        print(f"Scanned: {source_dir}")
-        print(f"Files: {len(results)}")
-        print(f"Recognized: {recognized}")
-        print(f"Unrecognized: {len(results) - recognized}")
+        print(f"{_('Scanned')}: {source_dir}")
+        print(f"{_('Files')}: {len(results)}")
+        print(f"{_('Recognized')}: {recognized}")
+        print(f"{_('Unrecognized')}: {len(results) - recognized}")
     return 0
 
 
@@ -99,7 +113,7 @@ def _restore(arguments: argparse.Namespace) -> int:
     conflict = ConflictStrategy(arguments.conflict)
     if conflict is ConflictStrategy.OVERWRITE and not arguments.confirm_overwrite:
         raise ValueError(
-            "--conflict overwrite requires explicit confirmation; add --yes to continue"
+            _("--conflict overwrite requires explicit confirmation; add --yes to continue")
         )
     candidates = Scanner().scan(
         ScanRequest(source_dir, excluded_dir=output_dir)
@@ -121,7 +135,7 @@ def _restore(arguments: argparse.Namespace) -> int:
 
     if report.failed_count:
         print(
-            f"Restore completed with {report.failed_count} failed item(s).",
+            f"{_('Restore completed with {count} failed item(s).').format(count=report.failed_count)}",
             file=sys.stderr,
         )
         return 1
@@ -168,7 +182,16 @@ def _write_human_report(report: RecoveryReport, service: ReportService) -> None:
 
 
 def _write_error(error: Exception) -> None:
-    print(f"error: {error}", file=sys.stderr)
+    print(f"{_('error')}: {error}", file=sys.stderr)
+
+
+def _language_argument(arguments: Sequence[str]) -> str | None:
+    for index, argument in enumerate(arguments):
+        if argument == "--language" and index + 1 < len(arguments):
+            return arguments[index + 1]
+        if argument.startswith("--language="):
+            return argument.partition("=")[2]
+    return None
 
 
 if __name__ == "__main__":

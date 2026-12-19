@@ -14,6 +14,7 @@ from chkrestorer.domain import (
     RecoveryItem,
     RecoveryReport,
 )
+from chkrestorer.i18n import gettext as _
 
 
 class Restorer:
@@ -62,29 +63,35 @@ class Restorer:
                 source = item.source_path.expanduser().resolve()
                 error_path = source
                 if not source.is_file():
-                    raise FileNotFoundError(f"Source is not a file: {source}")
+                    raise FileNotFoundError(_("Source is not a file: {path}").format(path=source))
                 target = self._validate_target(item.target_path, output_dir)
                 error_path = target
                 if source == target:
-                    raise ValueError(f"Target is the same file as source: {source}")
+                    raise ValueError(_("Target is the same file as source: {path}").format(path=source))
                 try:
                     source.relative_to(output_dir)
                 except ValueError:
                     pass
                 else:
                     raise ValueError(
-                        f"Source must be outside the output directory {output_dir}: {source}"
+                        _("Source must be outside the output directory {output_dir}: {source}").format(
+                            output_dir=output_dir, source=source
+                        )
                     )
                 if output_dir == report.source_dir:
                     raise ValueError(
-                        f"Output directory must be independent from source directory: {output_dir}"
+                        _("Output directory must be independent from source directory: {path}").format(
+                            path=output_dir
+                        )
                     )
 
                 target = self._resolve_conflict(target, conflict)
                 error_path = target
                 if conflict is ConflictStrategy.OVERWRITE and target in batch_sources:
                     raise ValueError(
-                        f"Target is a source for another item; refusing to overwrite: {target}"
+                        _("Target is a source for another item; refusing to overwrite: {path}").format(
+                            path=target
+                        )
                     )
                 item.target_path = target
                 if conflict is ConflictStrategy.SKIP and target.exists():
@@ -127,9 +134,13 @@ class Restorer:
         try:
             normalized.relative_to(output_dir)
         except ValueError as error:
-            raise ValueError(f"Target must be within the output directory {output_dir}: {normalized}") from error
+            raise ValueError(
+                _("Target must be within the output directory {output_dir}: {target}").format(
+                    output_dir=output_dir, target=normalized
+                )
+            ) from error
         if re.fullmatch(r"\.[A-Za-z0-9][A-Za-z0-9._+-]*", normalized.suffix) is None:
-            raise ValueError(f"Target must have a valid file extension: {normalized}")
+            raise ValueError(_("Target must have a valid file extension: {target}").format(target=normalized))
         return normalized
 
     @staticmethod
@@ -200,4 +211,4 @@ class Restorer:
                         pass
                     raise
             except Exception as fallback_error:
-                raise OSError(f"Unable to publish {target}") from fallback_error
+                raise OSError(_("Unable to publish {target}").format(target=target)) from fallback_error

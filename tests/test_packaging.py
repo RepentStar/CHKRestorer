@@ -54,6 +54,16 @@ def test_dependency_groups_include_development_and_windows_build_tools() -> None
     assert any(item.lower().startswith("ruff") for item in groups["dev"])
     assert any(item.lower().startswith("nuitka") for item in groups["build"])
     assert any(item.lower().startswith("twine") for item in groups["build"])
+    assert any(item.lower().startswith("babel") for item in groups["build"])
+
+
+def test_project_packages_compiled_translation_catalogs() -> None:
+    package_data = _project_metadata()["tool"]["setuptools"]["package-data"]
+
+    assert "i18n/locales/*/LC_MESSAGES/*.mo" in package_data["chkrestorer"]
+    assert (
+        ROOT / "src" / "chkrestorer" / "i18n" / "locales" / "zh_CN" / "LC_MESSAGES" / "chkrestorer.mo"
+    ).exists()
 
 
 def test_git_info_handles_missing_or_unreadable_git_output(
@@ -88,6 +98,7 @@ def test_nuitka_command_is_standalone_gui_and_does_not_use_checked_in_venv() -> 
     assert "--windows-console-mode=disable" in command
     assert "--enable-plugin=pyside6" in command
     assert "--include-qt-plugins=platforms,styles" in command
+    assert "--include-package-data=chkrestorer" in command
     assert "--include-package-data=PySide6" in command
     assert "src/chkrestorer/gui/app.py" in command
     assert str(ROOT / "Scripts") not in command_text

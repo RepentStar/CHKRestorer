@@ -12,11 +12,17 @@ Use [uv](https://docs.astral.sh/uv/) for the project environment and lockfile:
 ```text
 uv sync
 uv run chkrestorer --help
+uv run chkrestorer --language zh_CN --help
 uv run test
 ```
 
 The runtime dependencies are PySide6, filetype, and rich. PySide6 is required
 for the desktop GUI; the CLI and services remain usable in headless setups.
+
+English and Simplified Chinese are supported. The CLI accepts `--language en`
+or `--language zh_CN`; `CHKRESTORER_LANG` can set the default language. The GUI
+language selector saves the selected language for the next launch. JSON field
+names, enum values, and paths remain stable across languages.
 
 ## CLI
 
