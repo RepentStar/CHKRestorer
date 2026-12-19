@@ -180,8 +180,8 @@ def test_dry_run_writes_release_metadata_and_instructions(tmp_path: Path) -> Non
     assert metadata["dry_run"] is True
     assert metadata["version"] == "0.1.0"
     assert metadata["build_mode"] == "standalone"
-    assert metadata["executable"] == "CHKRestorer.exe"
-    assert metadata["application_directory"] == "CHKRestorer.dist"
+    assert metadata["executable"] == "app.dist/CHKRestorer.exe"
+    assert metadata["application_directory"] == "app.dist"
     assert metadata["usage"]
     assert metadata["changes"]
     built_at = datetime.fromisoformat(metadata["built_at"])
@@ -236,7 +236,7 @@ def test_release_output_directories_are_allowed(output_dir: Path) -> None:
     build_windows._validate_output_dir(ROOT, output_dir.resolve())
 
 
-@pytest.mark.parametrize("missing", ["CHKRestorer.exe", "CHKRestorer.dist"])
+@pytest.mark.parametrize("missing", ["app.dist/CHKRestorer.exe", "app.dist"])
 def test_zero_exit_nuitka_requires_both_release_artifacts(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -267,10 +267,12 @@ def test_zero_exit_nuitka_requires_both_release_artifacts(
         if command[0] == "uv":
             return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
         output_dir.mkdir(parents=True, exist_ok=True)
-        if missing != "CHKRestorer.exe":
-            (output_dir / "CHKRestorer.exe").write_text("")
-        if missing != "CHKRestorer.dist":
-            (output_dir / "CHKRestorer.dist").mkdir()
+        app_dir = output_dir / "app.dist"
+        if missing != "app.dist":
+            app_dir.mkdir()
+        if missing != "app.dist/CHKRestorer.exe":
+            app_dir.mkdir(exist_ok=True)
+            (app_dir / "CHKRestorer.exe").write_text("")
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
     monkeypatch.setattr(build_windows.platform, "system", lambda: "Windows")
@@ -304,9 +306,9 @@ def test_real_build_syncs_uv_before_nuitka_and_writes_archive_metadata(
         if command[0] == "uv":
             return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
         output_dir.mkdir(parents=True, exist_ok=True)
-        (output_dir / "CHKRestorer.exe").write_text("exe", encoding="utf-8")
-        (output_dir / "CHKRestorer.dist").mkdir()
-        (output_dir / "CHKRestorer.dist" / "runtime.dll").write_text(
+        (output_dir / "app.dist").mkdir(parents=True)
+        (output_dir / "app.dist" / "CHKRestorer.exe").write_text("exe", encoding="utf-8")
+        (output_dir / "app.dist" / "runtime.dll").write_text(
             "runtime", encoding="utf-8"
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -327,8 +329,8 @@ def test_real_build_syncs_uv_before_nuitka_and_writes_archive_metadata(
     with zipfile.ZipFile(archive) as package:
         names = set(package.namelist())
     assert {
-        "CHKRestorer.exe",
-        "CHKRestorer.dist/runtime.dll",
+        "app.dist/CHKRestorer.exe",
+        "app.dist/runtime.dll",
         "release-metadata.json",
         "README.txt",
     } <= names

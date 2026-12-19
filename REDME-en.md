@@ -75,12 +75,12 @@ uv run build-windows --dry-run
 uv run build-windows
 ```
 
-The output directory is `build/windows`. It contains the executable, its
-`CHKRestorer.dist` application directory, `release-metadata.json`, and
+The output directory is `build/windows`. It contains the Nuitka standalone
+`app.dist` directory (including `CHKRestorer.exe`), `release-metadata.json`, and
 `README.txt` usage and changes information. A successful real build also
 creates `CHKRestorer-<version>-windows.zip` beside that directory containing
-the executable, standalone directory, metadata, and instructions. The build
+the standalone directory, metadata, and instructions. The build
 synchronizes `uv sync --group build` before invoking Nuitka; `--dry-run` only
 prints the command and writes metadata, without syncing, compiling, or
-archiving. Keep the executable beside its standalone directory when
-distributing it.
+archiving. Run `app.dist/CHKRestorer.exe` and keep the complete standalone
+directory when distributing it.

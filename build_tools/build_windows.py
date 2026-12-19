@@ -25,7 +25,8 @@ from chkrestorer.i18n import gettext as _
 
 APPLICATION_NAME = "CHKRestorer"
 EXECUTABLE_NAME = "CHKRestorer.exe"
-APP_DIRECTORY_NAME = "CHKRestorer.dist"
+APP_DIRECTORY_NAME = "app.dist"
+EXECUTABLE_PATH = f"{APP_DIRECTORY_NAME}/{EXECUTABLE_NAME}"
 DEFAULT_OUTPUT_DIR = Path("build") / "windows"
 PROTECTED_OUTPUT_DIR_NAMES = (
     "src",
@@ -83,6 +84,7 @@ def build_command(root: Path, output_dir: Path, version: str) -> list[str]:
         "-m",
         "nuitka",
         "--standalone",
+        "--assume-yes-for-downloads",
         "--windows-console-mode=disable",
         "--enable-plugin=pyside6",
         "--include-qt-plugins=platforms,styles",
@@ -149,7 +151,7 @@ def _instructions(metadata: dict[str, Any]) -> str:
 {_('Archive result')}: {metadata.get('archive_result', _('not-run'))}
 
 {_('This release uses Nuitka standalone mode and includes the PySide6 Qt runtime.')}
-{_('The generated directory must stay beside the executable.')}
+{_('Keep the executable in its generated application directory.')}
 
 {_('Changes')}
 -------
@@ -184,7 +186,7 @@ def create_release_archive(output_dir: Path, archive_path: Path) -> Path:
     temporary = Path(temporary_name)
     try:
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            for name in (EXECUTABLE_NAME, APP_DIRECTORY_NAME, "release-metadata.json", "README.txt"):
+            for name in (APP_DIRECTORY_NAME, "release-metadata.json", "README.txt"):
                 path = output_dir / name
                 if path.is_dir():
                     for child in path.rglob("*"):
@@ -251,13 +253,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "version": version,
         "build_mode": "standalone",
         "dry_run": bool(arguments.dry_run),
-        "executable": EXECUTABLE_NAME,
+        "executable": EXECUTABLE_PATH,
         "application_directory": APP_DIRECTORY_NAME,
         "output_directory": str(output_dir),
         "built_at": datetime.now(UTC).isoformat(),
         "usage": [
-            _("Run {executable} beside {directory}.").format(
-                executable=EXECUTABLE_NAME, directory=APP_DIRECTORY_NAME
+            _("Run {executable} to open the GUI.").format(
+                executable=EXECUTABLE_PATH
             ),
             _("Choose a source and separate output directory in the GUI."),
             _("Review detected files before restoring them."),
@@ -329,8 +331,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     missing_artifacts: list[str] = []
     if result.returncode == 0:
         expected_artifacts = (
-            (output_dir / EXECUTABLE_NAME, "file"),
             (output_dir / APP_DIRECTORY_NAME, "directory"),
+            (output_dir / EXECUTABLE_PATH, "file"),
         )
         missing_artifacts = [
             str(path)
@@ -363,7 +365,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 4
-        print(_("Build complete: {path}").format(path=output_dir / EXECUTABLE_NAME))
+        print(_("Build complete: {path}").format(path=output_dir / EXECUTABLE_PATH))
         print(_("Release archive: {path}").format(path=archive_path))
     elif missing_artifacts:
         print(

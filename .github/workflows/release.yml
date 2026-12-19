@@ -1,0 +1,65 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install build dependencies
+        run: uv sync --group build --locked
+
+      - name: Validate tag version
+        id: version
+        shell: pwsh
+        run: |
+          $tagVersion = $env:GITHUB_REF_NAME.Substring(1)
+          $projectVersion = uv run python -c "import tomllib; from pathlib import Path; print(tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])"
+          $projectVersion = $projectVersion.Trim()
+
+          if ($tagVersion -ne $projectVersion) {
+            throw "Tag version '$tagVersion' does not match pyproject.toml version '$projectVersion'."
+          }
+
+          "value=$projectVersion" >> $env:GITHUB_OUTPUT
+
+      - name: Build Windows release
+        run: uv run build-windows
+
+      - name: Verify release archive
+        shell: pwsh
+        run: |
+          $archive = "build/CHKRestorer-${{ steps.version.outputs.value }}-windows.zip"
+          if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
+            throw "Expected release archive was not created: $archive"
+          }
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body: |
+            Automated Windows release for CHKRestorer ${{ steps.version.outputs.value }}.
+
+            The attached ZIP contains the standalone GUI, release metadata, and usage instructions.
+          files: build/CHKRestorer-${{ steps.version.outputs.value }}-windows.zip
+          fail_on_unmatched_files: true

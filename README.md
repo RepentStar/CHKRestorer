@@ -56,6 +56,6 @@ uv run build-windows --dry-run
 uv run build-windows
 ```
 
-构建输出目录为 `build/windows`，其中包含可执行文件、应用程序目录 `CHKRestorer.dist`、`release-metadata.json` 和介绍用法及变更的 `README.txt`。实际构建成功后，还会在该目录旁生成 `CHKRestorer-<version>-windows.zip`，其中包含可执行文件、standalone 目录、元数据和使用说明。
+构建输出目录为 `build/windows`，其中包含 Nuitka standalone 目录 `app.dist`（内含 `CHKRestorer.exe`）、`release-metadata.json` 和介绍用法及变更的 `README.txt`。实际构建成功后，还会在该目录旁生成 `CHKRestorer-<version>-windows.zip`，其中包含 standalone 目录、元数据和使用说明。
 
-构建过程会先同步 `uv sync --group build`，再调用 Nuitka。`--dry-run` 只会打印命令并写入元数据，不会同步依赖、编译或打包。分发时，请将可执行文件与其 standalone 目录放在一起。
+构建过程会先同步 `uv sync --group build`，再调用 Nuitka。`--dry-run` 只会打印命令并写入元数据，不会同步依赖、编译或打包。运行 `app.dist/CHKRestorer.exe` 启动应用，并保留整个 standalone 目录。
