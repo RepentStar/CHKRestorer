@@ -192,7 +192,7 @@ def test_dry_run_writes_release_metadata_and_instructions(tmp_path: Path) -> Non
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
 
     assert metadata["dry_run"] is True
-    assert metadata["version"] == "1.0.0"
+    assert metadata["version"] == "1.0.1"
     assert metadata["build_mode"] == "standalone"
     assert metadata["executable"] == "app.dist/CHKRestorer.exe"
     assert metadata["application_directory"] == "app.dist"
