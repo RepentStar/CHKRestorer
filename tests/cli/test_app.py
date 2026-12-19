@@ -284,5 +284,5 @@ def test_root_compatibility_entry_point_runs_without_source_path_bootstrap() -> 
     )
 
     assert result.returncode == 0
-    assert result.stdout.strip() == "chkrestorer 0.1.0"
+    assert result.stdout.strip() == "chkrestorer 1.0.0"
     assert result.stderr == ""

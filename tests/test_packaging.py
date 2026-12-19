@@ -88,7 +88,7 @@ def test_nuitka_command_is_standalone_gui_and_does_not_use_checked_in_venv() -> 
     command = build_windows.build_command(
         root=ROOT,
         output_dir=ROOT / "build" / "test-output",
-        version="0.1.0",
+        version="1.0.0",
     )
     command_text = " ".join(command)
 
@@ -111,7 +111,7 @@ def test_nuitka_target_is_a_guarded_gui_launcher() -> None:
     command = build_windows.build_command(
         root=ROOT,
         output_dir=ROOT / "build" / "test-output",
-        version="0.1.0",
+        version="1.0.0",
     )
     target = Path(command[-1])
     assert target == Path("src/chkrestorer/gui/app.py")
@@ -178,7 +178,7 @@ def test_dry_run_writes_release_metadata_and_instructions(tmp_path: Path) -> Non
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
 
     assert metadata["dry_run"] is True
-    assert metadata["version"] == "0.1.0"
+    assert metadata["version"] == "1.0.0"
     assert metadata["build_mode"] == "standalone"
     assert metadata["executable"] == "app.dist/CHKRestorer.exe"
     assert metadata["application_directory"] == "app.dist"

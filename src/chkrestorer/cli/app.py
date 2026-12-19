@@ -16,7 +16,7 @@ from chkrestorer.i18n import SUPPORTED_LANGUAGES, set_language
 from chkrestorer.i18n import gettext as _
 from chkrestorer.services import Detector, ReportService, Restorer, Scanner
 
-VERSION = "0.1.0"
+VERSION = "1.0.0"
 
 
 def build_parser() -> argparse.ArgumentParser:
