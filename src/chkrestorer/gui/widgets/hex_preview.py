@@ -12,7 +12,7 @@ MAX_PREVIEW_BYTES = 256
 def read_preview(path: Path, limit: int = MAX_PREVIEW_BYTES) -> bytes:
     """Read at most ``limit`` bytes from a source file for inspection."""
     if limit < 0:
-        raise ValueError("Preview limit must not be negative")
+        raise ValueError(_("Preview limit must not be negative"))
     with path.open("rb") as stream:
         return stream.read(min(limit, MAX_PREVIEW_BYTES))
 
@@ -37,7 +37,7 @@ except ImportError as error:  # pragma: no cover - depends on environment
     class HexPreview:
         def __init__(self, *args, **kwargs):
             raise RuntimeError(
-                "PySide6 is required for the HEX preview"
+                _("PySide6 is required for the HEX preview")
             ) from _qt_error
 else:
 

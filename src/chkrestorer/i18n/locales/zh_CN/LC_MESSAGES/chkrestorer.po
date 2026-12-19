@@ -478,3 +478,162 @@ msgstr "变更"
 
 msgid "release notes language (default: system language)"
 msgstr "发布说明语言（默认：系统语言）"
+
+msgid "Choose a directory containing .CHK files"
+msgstr "选择包含 .CHK 文件的目录"
+
+msgid "Choose a separate output directory"
+msgstr "选择单独的输出目录"
+
+msgid "Choose output directory"
+msgstr "选择输出目录"
+
+msgid "Choose source directory"
+msgstr "选择源目录"
+
+msgid "Conflict strategy"
+msgstr "冲突策略"
+
+msgid "Detected type distribution"
+msgstr "识别类型分布"
+
+msgid "Export restore report"
+msgstr "导出恢复报告"
+
+msgid "File filter"
+msgstr "文件筛选"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Manual extension"
+msgstr "手动指定扩展名"
+
+msgid "Output directory"
+msgstr "输出目录"
+
+msgid "Scanned files"
+msgstr "已扫描文件"
+
+msgid "Source directory"
+msgstr "源目录"
+
+msgid "Status filter"
+msgstr "状态筛选"
+
+msgid "Text files (*.txt)"
+msgstr "文本文件 (*.txt)"
+
+msgid "Type filter"
+msgstr "类型筛选"
+
+msgid "File type was not recognized"
+msgstr "无法识别文件类型"
+
+msgid "HEX preview unavailable: {message}"
+msgstr "HEX 预览不可用：{message}"
+
+msgid "Manual extension required"
+msgstr "需要手动指定扩展名"
+
+msgid "log"
+msgstr "日志"
+
+msgid "preview"
+msgstr "预览"
+
+msgid "report"
+msgstr "报告"
+
+msgid "scan"
+msgstr "扫描"
+
+msgid "restore"
+msgstr "恢复"
+
+msgid "PySide6 is required for CHKRestorer workers"
+msgstr "CHKRestorer 工作线程需要安装 PySide6"
+
+msgid "PySide6 is required for the CHKRestorer desktop application"
+msgstr "CHKRestorer 桌面应用需要安装 PySide6"
+
+msgid "PySide6 is required for the HEX preview"
+msgstr "HEX 预览功能需要安装 PySide6"
+
+msgid "Build the CHKRestorer standalone Windows GUI release with Nuitka."
+msgstr "使用 Nuitka 构建 CHKRestorer Windows GUI 独立发布版。"
+
+msgid "validate and print the Nuitka command without building"
+msgstr "校验并打印 Nuitka 命令，不执行构建"
+
+msgid "directory for the standalone application and release files"
+msgstr "独立应用程序和发布文件的输出目录"
+
+msgid "No changelog entries found."
+msgstr "没有找到变更记录。"
+
+msgid "DRY RUN: Nuitka command"
+msgstr "试运行：Nuitka 命令"
+
+msgid "Release metadata: {path}"
+msgstr "发布元数据：{path}"
+
+msgid "Release instructions: {path}"
+msgstr "发布说明：{path}"
+
+msgid "Windows standalone builds must run on Windows."
+msgstr "Windows 独立版构建必须在 Windows 上运行。"
+
+msgid "Could not start uv sync --group build: uv executable was not found ({details})"
+msgstr "无法启动 uv sync --group build：找不到 uv 可执行文件（{details}）"
+
+msgid "uv sync --group build failed with exit code {code}{details}"
+msgstr "uv sync --group build 执行失败，退出码为 {code}{details}"
+
+msgid "Building standalone Windows GUI with Nuitka..."
+msgstr "正在使用 Nuitka 构建 Windows GUI 独立版..."
+
+msgid "Release archive failed: {error}"
+msgstr "发布压缩包创建失败：{error}"
+
+msgid "Build complete: {path}"
+msgstr "构建完成：{path}"
+
+msgid "Release archive: {path}"
+msgstr "发布压缩包：{path}"
+
+msgid "Build incomplete; expected release artifacts are missing: {paths}"
+msgstr "构建未完成，缺少预期的发布文件：{paths}"
+
+msgid "Build failed with exit code {code}."
+msgstr "构建失败，退出码为 {code}。"
+
+msgid "Report destination must name a file"
+msgstr "报告目标路径必须包含文件名"
+
+msgid "Refusing to overwrite a recovery source: {path}"
+msgstr "拒绝覆盖恢复源文件：{path}"
+
+msgid "Refusing to overwrite a report symlink: {path}"
+msgstr "拒绝覆盖报告符号链接：{path}"
+
+msgid "Preview limit must not be negative"
+msgstr "预览长度不能为负数"
+
+msgid "Unsafe output directory: the repository root is not allowed"
+msgstr "输出目录不安全：不能使用仓库根目录"
+
+msgid "Unsafe output directory: release files cannot be written inside src, tests, build_tools, .git, .venv, Lib, or Scripts"
+msgstr "输出目录不安全：发布文件不能写入 src、tests、build_tools、.git、.venv、Lib 或 Scripts 目录"
+
+msgid "Release artifact is missing: {path}"
+msgstr "缺少发布文件：{path}"
+
+msgid "Run {executable} beside {directory}."
+msgstr "将 {executable} 放在 {directory} 旁边运行。"
+
+msgid "Choose a source and separate output directory in the GUI."
+msgstr "在 GUI 中选择源目录和单独的输出目录。"
+
+msgid "Review detected files before restoring them."
+msgstr "恢复文件前先检查识别结果。"

@@ -8,6 +8,26 @@ import pytest
 from chkrestorer.domain import FileStatus, RecoveryReport
 
 
+@pytest.fixture(autouse=True)
+def _isolate_gui_language_settings(tmp_path, monkeypatch: pytest.MonkeyPatch):
+    if find_spec("PySide6") is None:
+        yield
+        return
+
+    from PySide6.QtCore import QSettings
+
+    previous_format = QSettings.defaultFormat()
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(
+        QSettings.Format.IniFormat,
+        QSettings.Scope.UserScope,
+        str(tmp_path),
+    )
+    monkeypatch.setenv("CHKRESTORER_LANG", "en")
+    yield
+    QSettings.setDefaultFormat(previous_format)
+
+
 def test_gui_modules_import_without_filesystem_work() -> None:
     """Optional Qt imports must not scan or create files during import."""
     from chkrestorer.gui import app, main_window, workers

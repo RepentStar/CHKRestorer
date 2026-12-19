@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from chkrestorer.i18n import gettext as _
+
 from .enums import ConflictStrategy, FileStatus
 
 
@@ -50,7 +52,7 @@ class DetectionResult:
     mime_type: str | None = None
     recognizer: str | None = None
     confidence: float = 0.0
-    explanation: str = "File type was not recognized"
+    explanation: str = field(default_factory=lambda: _("File type was not recognized"))
 
     @property
     def status(self) -> FileStatus:

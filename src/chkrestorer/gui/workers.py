@@ -11,6 +11,7 @@ from pathlib import Path
 from threading import Event
 
 from chkrestorer.domain import ConflictStrategy, RecoveryItem, ScanRequest
+from chkrestorer.i18n import gettext as _
 from chkrestorer.services import Detector, Restorer, Scanner
 
 from .widgets.hex_preview import read_preview
@@ -22,7 +23,7 @@ except ImportError as error:  # pragma: no cover - depends on environment
     class _UnavailableWorker:
         def __init__(self, *args, **kwargs):
             raise RuntimeError(
-                "PySide6 is required for CHKRestorer workers"
+                _("PySide6 is required for CHKRestorer workers")
             ) from _qt_error
 
     ScanWorker = _UnavailableWorker

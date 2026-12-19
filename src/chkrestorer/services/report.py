@@ -90,20 +90,26 @@ class ReportService:
     ) -> Path:
         requested = destination.expanduser()
         if not requested.name:
-            raise ValueError("Report destination must name a file")
+            raise ValueError(_("Report destination must name a file"))
         destination = requested.parent.resolve() / requested.name
         source_paths = {item.source_path.expanduser().resolve() for item in report.items}
 
         def protect_source(path: Path) -> None:
             if path.resolve() in source_paths:
-                raise ValueError(f"Refusing to overwrite a recovery source: {path}")
+                raise ValueError(
+                    _("Refusing to overwrite a recovery source: {path}").format(path=path)
+                )
 
         destination.parent.mkdir(parents=True, exist_ok=True)
         protect_source(destination)
 
         if overwrite:
             if destination.is_symlink():
-                raise ValueError(f"Refusing to overwrite a report symlink: {destination}")
+                raise ValueError(
+                    _("Refusing to overwrite a report symlink: {path}").format(
+                        path=destination
+                    )
+                )
             descriptor, temporary_name = tempfile.mkstemp(
                 prefix=".chkrestorer-report-", suffix=".tmp", dir=destination.parent
             )

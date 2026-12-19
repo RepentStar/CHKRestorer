@@ -94,7 +94,7 @@ except ImportError as error:  # pragma: no cover - depends on environment
     class MainWindow:
         def __init__(self, *args, **kwargs):
             raise RuntimeError(
-                "PySide6 is required for the CHKRestorer desktop application"
+                _("PySide6 is required for the CHKRestorer desktop application")
             ) from _qt_error
 else:
 
@@ -150,7 +150,7 @@ else:
             self._report_json_path: Path | None = None
             self._report_text_path: Path | None = None
 
-            self.setWindowTitle("CHKRestorer")
+            self.setWindowTitle(_("CHKRestorer"))
             self.setMinimumSize(720, 520)
             self.resize(980, 680)
             self._build_ui()
@@ -171,9 +171,17 @@ else:
                     worker.cancel()
                 thread.requestInterruption()
                 thread.quit()
-                self._set_status(_("Waiting for {label} to finish before closing...").format(label=label))
+                self._set_status(
+                    _("Waiting for {label} to finish before closing...").format(
+                        label=_(label)
+                    )
+                )
                 if not thread.wait(5000):
-                    self._set_error(_("The {label} operation is still running. Try closing again.").format(label=label))
+                    self._set_error(
+                        _("The {label} operation is still running. Try closing again.").format(
+                            label=_(label)
+                        )
+                    )
                     self._update_controls()
                     event.ignore()
                     return
@@ -192,13 +200,13 @@ else:
             heading = QHBoxLayout()
             title = QLabel("CHKRestorer")
             title.setObjectName("title")
-            self.subtitle = QLabel("Review CHK files before copying restored names")
+            self.subtitle = QLabel(_("Review CHK files before copying restored names"))
             self.subtitle.setObjectName("subtitle")
-            self.theme_button = QPushButton("Dark theme")
-            self.theme_button.setToolTip("Switch between light and dark themes")
+            self.theme_button = QPushButton(_("Dark theme"))
+            self.theme_button.setToolTip(_("Switch between light and dark themes"))
             self.theme_button.clicked.connect(self._toggle_theme)
             self.language_combo = QComboBox()
-            self.language_combo.setAccessibleName("Language")
+            self.language_combo.setAccessibleName(_("Language"))
             language_labels = {"en": "English", "zh_CN": "简体中文"}
             for language in SUPPORTED_LANGUAGES:
                 self.language_combo.addItem(language_labels[language], language)
@@ -221,16 +229,16 @@ else:
             location_grid.setVerticalSpacing(10)
             self.source_edit = QLineEdit()
             self.source_edit.setMinimumHeight(36)
-            self.source_edit.setPlaceholderText("Choose a directory containing .CHK files")
-            self.source_edit.setAccessibleName("Source directory")
+            self.source_edit.setPlaceholderText(_("Choose a directory containing .CHK files"))
+            self.source_edit.setAccessibleName(_("Source directory"))
             self.source_edit.textChanged.connect(self._source_changed)
             self.source_button = QPushButton("Choose source")
             self.source_button.setMinimumHeight(36)
             self.source_button.clicked.connect(self._choose_source)
             self.output_edit = QLineEdit()
             self.output_edit.setMinimumHeight(36)
-            self.output_edit.setPlaceholderText("Choose a separate output directory")
-            self.output_edit.setAccessibleName("Output directory")
+            self.output_edit.setPlaceholderText(_("Choose a separate output directory"))
+            self.output_edit.setAccessibleName(_("Output directory"))
             self.output_edit.textChanged.connect(self._output_changed)
             self.output_button = QPushButton("Choose output")
             self.output_button.setMinimumHeight(36)
@@ -271,7 +279,7 @@ else:
             root.addLayout(stats)
             self.type_distribution_label = QLabel()
             self.type_distribution_label.setObjectName("typeDistribution")
-            self.type_distribution_label.setAccessibleName("Detected type distribution")
+            self.type_distribution_label.setAccessibleName(_("Detected type distribution"))
             root.addWidget(self.type_distribution_label)
 
             filters = QHBoxLayout()
@@ -280,12 +288,12 @@ else:
             filters.addWidget(self.filter_label)
             self.filter_edit = QLineEdit()
             self.filter_edit.setMinimumHeight(36)
-            self.filter_edit.setPlaceholderText("Filter by file name or path")
-            self.filter_edit.setAccessibleName("File filter")
+            self.filter_edit.setPlaceholderText(_("Filter by file name or path"))
+            self.filter_edit.setAccessibleName(_("File filter"))
             self.filter_edit.textChanged.connect(self._apply_filter)
             self.status_filter = QComboBox()
             self.status_filter.setMinimumHeight(36)
-            self.status_filter.setAccessibleName("Status filter")
+            self.status_filter.setAccessibleName(_("Status filter"))
             for label, key in (
                 ("All statuses", "all"),
                 ("Recognized", "recognized"),
@@ -297,7 +305,7 @@ else:
             self.status_filter.currentTextChanged.connect(self._apply_filter)
             self.type_filter = QComboBox()
             self.type_filter.setMinimumHeight(36)
-            self.type_filter.setAccessibleName("Type filter")
+            self.type_filter.setAccessibleName(_("Type filter"))
             self.type_filter.addItem("All types", None)
             self.type_filter.currentTextChanged.connect(self._apply_filter)
             filters.addWidget(self.filter_edit, 1)
@@ -314,7 +322,7 @@ else:
             self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
             self.table.setAlternatingRowColors(True)
             self.table.itemSelectionChanged.connect(self._selection_changed)
-            self.table.setAccessibleName("Scanned files")
+            self.table.setAccessibleName(_("Scanned files"))
             self.table.setMinimumHeight(250)
             self.table.verticalHeader().setDefaultSectionSize(34)
             self.table.verticalHeader().setVisible(False)
@@ -346,8 +354,8 @@ else:
             self.restore_error_label.setWordWrap(True)
             self.extension_edit = QLineEdit()
             self.extension_edit.setMinimumHeight(36)
-            self.extension_edit.setPlaceholderText("jpg, pdf, or another target extension")
-            self.extension_edit.setAccessibleName("Manual extension")
+            self.extension_edit.setPlaceholderText(_("jpg, pdf, or another target extension"))
+            self.extension_edit.setAccessibleName(_("Manual extension"))
             self.apply_extension_button = QPushButton("Apply extension")
             self.apply_extension_button.setMinimumHeight(36)
             self.apply_extension_button.clicked.connect(self._apply_extension)
@@ -396,7 +404,7 @@ else:
             actions.addWidget(self.conflict_label)
             self.conflict_combo = QComboBox()
             self.conflict_combo.setMinimumHeight(36)
-            self.conflict_combo.setAccessibleName("Conflict strategy")
+            self.conflict_combo.setAccessibleName(_("Conflict strategy"))
             self.conflict_combo.addItem("Skip existing files", ConflictStrategy.SKIP)
             self.conflict_combo.addItem("Rename existing files", ConflictStrategy.RENAME)
             self.conflict_combo.addItem("Overwrite existing files", ConflictStrategy.OVERWRITE)
@@ -476,12 +484,17 @@ else:
 
         def _retranslate_ui(self) -> None:
             self.setWindowTitle(_("CHKRestorer"))
+            self.language_combo.setAccessibleName(_("Language"))
             self.theme_button.setText(_("Light theme") if self._dark_theme else _("Dark theme"))
             self.theme_button.setToolTip(_("Switch between light and dark themes"))
             self.source_label.setText(_("Source"))
             self.output_label.setText(_("Output"))
             self.subtitle.setText(_("Review CHK files before copying restored names"))
+            self.source_edit.setPlaceholderText(_("Choose a directory containing .CHK files"))
+            self.source_edit.setAccessibleName(_("Source directory"))
             self.source_button.setText(_("Choose source"))
+            self.output_edit.setPlaceholderText(_("Choose a separate output directory"))
+            self.output_edit.setAccessibleName(_("Output directory"))
             self.output_button.setText(_("Choose output"))
             self.scan_button.setText(_("Scan"))
             self.restore_button.setText(_("Start restore"))
@@ -498,6 +511,10 @@ else:
                 widget.name_label.setText(_(label))  # type: ignore[attr-defined]
             self.filter_label.setText(_("Filter"))
             self.filter_edit.setPlaceholderText(_("Filter by file name or path"))
+            self.filter_edit.setAccessibleName(_("File filter"))
+            self.status_filter.setAccessibleName(_("Status filter"))
+            self.type_filter.setAccessibleName(_("Type filter"))
+            self.type_distribution_label.setAccessibleName(_("Detected type distribution"))
             self.status_filter.setItemText(0, _("All statuses"))
             self.status_filter.setItemText(1, _("Recognized"))
             self.status_filter.setItemText(2, _("Unrecognized"))
@@ -516,13 +533,16 @@ else:
             self.table.setHorizontalHeaderLabels(
                 [_(label) for label in ("File", "Type", "Size", "Status", "Target name", "Error")]
             )
+            self.table.setAccessibleName(_("Scanned files"))
             self.detail_group.setTitle(_("Selected file"))
             self.hex_preview.retranslate_ui()
             self.extension_label.setText(_("Target extension"))
             self.extension_edit.setPlaceholderText(_("jpg, pdf, or another target extension"))
+            self.extension_edit.setAccessibleName(_("Manual extension"))
             self.apply_extension_button.setText(_("Apply extension"))
             self.skip_button.setText(_("Unskip file") if self._selected_row() and self._selected_row().status is FileStatus.SKIPPED else _("Skip file"))
             self.conflict_label.setText(_("Conflict"))
+            self.conflict_combo.setAccessibleName(_("Conflict strategy"))
             self.conflict_combo.setItemText(0, _("Skip existing files"))
             self.conflict_combo.setItemText(1, _("Rename existing files"))
             self.conflict_combo.setItemText(2, _("Overwrite existing files"))
@@ -574,12 +594,12 @@ else:
             self._update_controls()
 
         def _choose_source(self) -> None:
-            selected = QFileDialog.getExistingDirectory(self, "Choose source directory")
+            selected = QFileDialog.getExistingDirectory(self, _("Choose source directory"))
             if selected:
                 self.source_edit.setText(selected)
 
         def _choose_output(self) -> None:
-            selected = QFileDialog.getExistingDirectory(self, "Choose output directory")
+            selected = QFileDialog.getExistingDirectory(self, _("Choose output directory"))
             if selected:
                 self._output_user_set = True
                 self.output_edit.setText(selected)
@@ -763,20 +783,20 @@ else:
 
         def _open_output_directory(self) -> None:
             output = self.output_edit.text().strip()
-            self._open_location(Path(output) if output else None, "output directory")
+            self._open_location(Path(output) if output else None, _("output directory"))
 
         def _open_report(self) -> None:
-            self._open_location(self._report_json_path, "report")
+            self._open_location(self._report_json_path, _("report"))
 
         def _open_log(self) -> None:
-            self._open_location(self._report_text_path, "log")
+            self._open_location(self._report_text_path, _("log"))
 
         def _export_report(self) -> None:
             if self._last_report is None:
                 self._set_error(_("No completed restore report is available yet."))
                 return
             selected, _selected_filter = QFileDialog.getSaveFileName(
-                self, "Export restore report", "restore-report.txt", "Text files (*.txt)"
+                self, _("Export restore report"), "restore-report.txt", _("Text files (*.txt)")
             )
             if not selected:
                 return
@@ -868,7 +888,8 @@ else:
             if isinstance(path, Path) and self._selected_path() == path:
                 self.hex_preview.set_data(b"", path)
                 self.explanation_label.setText(
-                    f"{self.explanation_label.text()}\nHEX preview unavailable: {message}"
+                    f"{self.explanation_label.text()}\n"
+                    + _("HEX preview unavailable: {message}").format(message=message)
                 )
 
         def _preview_thread_finished(self) -> None:
@@ -938,7 +959,7 @@ else:
                     f".{row.extension}" if row.extension else _("Unknown"),
                     f"{row.result.candidate.size_bytes:,} {_('bytes')}",
                     self._status_label(row.status),
-                    row.target_name if row.extension else "Manual extension required",
+                    row.target_name if row.extension else _("Manual extension required"),
                     row.error or "",
                 ]
                 for column, value in enumerate(values):

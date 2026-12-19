@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from collections.abc import Sequence
 
+from chkrestorer.i18n import gettext as _
+
 try:
     from PySide6.QtWidgets import QApplication
 except ImportError as error:  # pragma: no cover - depends on environment
@@ -13,7 +15,7 @@ except ImportError as error:  # pragma: no cover - depends on environment
 
     def create_application(argv: Sequence[str] | None = None) -> QApplication:
         raise RuntimeError(
-            "PySide6 is required for the CHKRestorer desktop application"
+            _("PySide6 is required for the CHKRestorer desktop application")
         ) from _qt_error
 
 else:
