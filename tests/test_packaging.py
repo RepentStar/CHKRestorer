@@ -99,7 +99,17 @@ def test_nuitka_command_is_standalone_gui_and_does_not_use_checked_in_venv() -> 
     assert "--enable-plugin=pyside6" in command
     assert "--include-qt-plugins=platforms,styles" in command
     assert "--include-package-data=chkrestorer" in command
-    assert "--include-package-data=PySide6" in command
+    assert "--include-package=chkrestorer" not in command
+    assert not any(
+        argument.startswith(
+            (
+                "--include-package=PySide6",
+                "--include-package=shiboken6",
+                "--include-package-data=PySide6",
+            )
+        )
+        for argument in command
+    )
     assert "src/chkrestorer/gui/app.py" in command
     assert str(ROOT / "Scripts") not in command_text
     assert str(ROOT / "Lib" / "site-packages") not in command_text
@@ -117,6 +127,10 @@ def test_nuitka_target_is_a_guarded_gui_launcher() -> None:
     assert target == Path("src/chkrestorer/gui/app.py")
 
     module = ast.parse((ROOT / target).read_text(encoding="utf-8"))
+    assert not any(
+        isinstance(node, ast.ImportFrom) and node.level > 0
+        for node in ast.walk(module)
+    )
     assert any(
         isinstance(node, ast.If)
         and isinstance(node.test, ast.Compare)
@@ -270,9 +284,8 @@ def test_zero_exit_nuitka_requires_both_release_artifacts(
         app_dir = output_dir / "app.dist"
         if missing != "app.dist":
             app_dir.mkdir()
-        if missing != "app.dist/CHKRestorer.exe":
-            app_dir.mkdir(exist_ok=True)
-            (app_dir / "CHKRestorer.exe").write_text("")
+            if missing != "app.dist/CHKRestorer.exe":
+                (app_dir / "CHKRestorer.exe").write_text("")
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
     monkeypatch.setattr(build_windows.platform, "system", lambda: "Windows")

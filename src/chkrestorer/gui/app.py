@@ -33,7 +33,7 @@ else:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Launch the desktop application for the ``chkrestorer-gui`` script."""
-    from .main_window import MainWindow
+    from chkrestorer.gui.main_window import MainWindow
 
     application = create_application(argv)
     window = MainWindow()
